@@ -518,6 +518,20 @@ asa.agent-regime.stt.email-address.input.error.empty=Nodwch gyfeiriad e-bost
 asa.agent-regime.stt.email-address.input.error.length=Nodwch gyfeiriad e-bost sy’n 132 o gymeriadau neu lai.
 asa.agent-regime.stt.email-address.input.error.invalid=Nodwch gyfeiriad e-bost yn y fformat cywir, er enghraifft name@example.com
 
+asa.agent-regime.stt.address.title=Pa gyfeiriad ddylem ei ddefnyddio i anfon llythyrau ynglŷn â Treth ar Drosglwyddo Gwarantau?
+asa.agent-regime.stt.address.use-asa.true.hint=Dyma’r cyfeiriad ar eich cyfrif gwasanaethau asiant.
+asa.agent-regime.stt.address.use-asa.false=Rwyf am ddefnyddio cyfeiriad gwahanol ar gyfer Treth ar Drosglwyddo Gwarantau
+asa.agent-regime.stt.address.use-asa.error.required=Dewiswch y cyfeiriad y dylem ei ddefnyddio i anfon llythyrau ynglŷn â Treth ar Drosglwyddo Gwarantau
+
+asa.agent-regime.stt.alf.lookup.title=Dod o hyd i’r cyfeiriad - Cyfrif gwasanaethau asiant - GOV.UK
+asa.agent-regime.stt.alf.lookup.heading=Dod o hyd i’ch cyfeiriad
+asa.agent-regime.stt.alf.lookup.postcode.label=Cod post
+asa.agent-regime.stt.alf.select.title=Dewiswch y cyfeiriad - Cyfrif gwasanaethau asiant - GOV.UK
+asa.agent-regime.stt.alf.edit.title=Nodwch y cyfeiriad - Cyfrif gwasanaethau asiant - GOV.UK
+asa.agent-regime.stt.alf.edit.heading=Nodwch y cyfeiriad
+asa.agent-regime.stt.alf.edit.townLabel=Cyfeiriad – llinell 4
+asa.agent-regime.stt.alf.confirm.title=Adolygu a chadarnhau - Cyfrif gwasanaethau asiant - GOV.UK
+
 # Custom UR banner
 banner.heading=Helpwch i wella CThEF
 banner.link1=Rhowch gynnig ar y nodwedd grwpiau mynediad
