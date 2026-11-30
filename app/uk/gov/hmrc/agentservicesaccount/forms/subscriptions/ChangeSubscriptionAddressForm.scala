@@ -86,37 +86,15 @@ object ChangeSubscriptionAddressForm {
 
 //  TODO: 12792 May need to create sttUKForm using play-conditional-form-mapping on lines 3 and 4
   // To use when ALF returns a UK address that will not pass robotics validation
-  def ukForm(agentRegime: AgentRegime): Form[BusinessAddress] = Form(mapping(
-    line1Key -> lineMapping(agentRegime, 1),
-    line2Key -> lineMapping(agentRegime, 2),
-    line3Key -> optional(lineMapping(agentRegime, 3)),
-    line4Key -> optional(lineMapping(agentRegime, 4)),
-    postcodeKey -> PostCode.mapping(agentRegime)
-  )(
-    (
-      l1,
-      l2,
-      l3,
-      l4,
-      postcode
-    ) =>
-      BusinessAddress(
-        l1,
-        Some(l2),
-        l3,
-        l4,
-        Some(postcode),
-        countryCode = "GB"
-      )
-  )(address =>
-    Some((
-      address.addressLine1,
-      address.addressLine2.getOrElse(""),
-      address.addressLine3,
-      address.addressLine4,
-      address.postalCode.getOrElse("")
-    ))
-  ))
+  def ukForm(agentRegime: AgentRegime): Form[BusinessAddress] = {
+    Form(mapping(
+      line1Key -> lineMapping(agentRegime, 1),
+      line2Key -> lineMapping(agentRegime, 2),
+      line3Key -> optional(lineMapping(agentRegime, 3)),
+      line4Key -> optional(lineMapping(agentRegime, 4)),
+      postcodeKey -> PostCode.mapping(agentRegime)
+    )(BusinessAddress.ukFormApply)(BusinessAddress.ukFormUnapply))
+  }
 
   // To use when ALF returns a non-UK address that will not pass robotics validation, or when the user chooses to edit a non-UK address from CYA
   def nonUkForm(agentRegime: AgentRegime): Form[BusinessAddress] = Form(mapping(
@@ -124,28 +102,6 @@ object ChangeSubscriptionAddressForm {
     line2Key -> lineMapping(agentRegime, 2),
     line3Key -> lineMapping(agentRegime, 3),
     countryCodeKey -> countryCodeMapping(agentRegime)
-  )(
-    (
-      l1,
-      l2,
-      l3,
-      countryCode
-    ) =>
-      BusinessAddress(
-        l1,
-        Some(l2),
-        Some(l3),
-        None,
-        None,
-        countryCode
-      )
-  )(address =>
-    Some((
-      address.addressLine1,
-      address.addressLine2.getOrElse(""),
-      address.addressLine3.getOrElse(""),
-      address.countryCode
-    ))
-  ))
+  )(BusinessAddress.nonUkFormApply)(BusinessAddress.nonUkFormUnapply))
 
 }

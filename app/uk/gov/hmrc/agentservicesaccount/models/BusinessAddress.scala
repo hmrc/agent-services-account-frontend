@@ -54,4 +54,56 @@ object BusinessAddress {
 
   given OFormat[BusinessAddress] = Json.format
 
+  def ukFormApply(
+    l1: String,
+    l2: String,
+    l3: Option[String],
+    l4: Option[String],
+    postcode: String
+  ): BusinessAddress = {
+    BusinessAddress(
+      l1,
+      Some(l2),
+      l3,
+      l4,
+      Some(postcode),
+      countryCode = "GB"
+    )
+  }
+
+  def nonUkFormApply(
+    l1: String,
+    l2: String,
+    l3: String,
+    countryCode: String
+  ): BusinessAddress = {
+    BusinessAddress(
+      l1,
+      Some(l2),
+      Some(l3),
+      None,
+      None,
+      countryCode
+    )
+  }
+
+  def ukFormUnapply(address: BusinessAddress): Option[(String, String, Option[String], Option[String], String)] = {
+    Some((
+      address.addressLine1,
+      address.addressLine2.getOrElse(""),
+      address.addressLine3,
+      address.addressLine4,
+      address.postalCode.getOrElse("")
+    ))
+  }
+
+  def nonUkFormUnapply(address: BusinessAddress): Option[(String, String, String, String)] = {
+    Some((
+      address.addressLine1,
+      address.addressLine2.getOrElse(""),
+      address.addressLine3.getOrElse(""),
+      address.countryCode
+    ))
+  }
+
 }
