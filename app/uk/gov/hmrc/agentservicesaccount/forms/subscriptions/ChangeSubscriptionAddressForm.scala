@@ -85,7 +85,7 @@ object ChangeSubscriptionAddressForm {
   }
 
 //  TODO: 12792 May need to create sttUKForm using play-conditional-form-mapping on lines 3 and 4
-  // To use when ALF returns a UK address that will not pass robotics validation
+  // To use when ALF returns a UK address that will not pass submission validation or when the user chooses to edit a UK address from CYA
   def ukForm(agentRegime: AgentRegime): Form[BusinessAddress] = {
     Form(mapping(
       line1Key -> lineMapping(agentRegime, 1),
@@ -96,7 +96,7 @@ object ChangeSubscriptionAddressForm {
     )(BusinessAddress.ukFormApply)(BusinessAddress.ukFormUnapply))
   }
 
-  // To use when ALF returns a non-UK address that will not pass robotics validation, or when the user chooses to edit a non-UK address from CYA
+  // To use when ALF returns a non-UK address that will not pass submission validation, or when the user chooses to edit a non-UK address from CYA
   def nonUkForm(agentRegime: AgentRegime): Form[BusinessAddress] = Form(mapping(
     line1Key -> lineMapping(agentRegime, 1),
     line2Key -> lineMapping(agentRegime, 2),
