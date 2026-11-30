@@ -77,13 +77,13 @@ case class SubscriptionJourney(
         asaDetails.agencyAddress
 //        TODO: 12792 Implement for STT
     def simpleFormFold(form: Form[BusinessAddress]): Boolean = form.fold(_ => false, _ => true)
-    (agentRegime, optAddress) match {
+    (agentRegime.ukOnly, optAddress) match {
 //      case (STT, Some(address)) if address.isUk =>
       case (_, Some(address)) if address.isUk =>
         simpleFormFold(ChangeSubscriptionAddressForm.ukForm(agentRegime).bind(
           address.toChangeSubscriptionAddressFormMapping
         ))
-      case (CT | SA, Some(address)) if !address.isUk =>
+      case (false, Some(address)) if !address.isUk =>
         simpleFormFold(ChangeSubscriptionAddressForm.nonUkForm(agentRegime).bind(
           address.toChangeSubscriptionAddressFormMapping
         ))
