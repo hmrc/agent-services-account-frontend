@@ -25,6 +25,7 @@ import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.CT
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.PAYE
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.SA
+import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.STT
 
 //TODO: 12792 Implement for STT
 object ChangeSubscriptionAddressForm {
@@ -37,7 +38,7 @@ object ChangeSubscriptionAddressForm {
   val countryCodeKey = "countryCode"
 
   def lineRegex(agentRegime: AgentRegime): String =
-    if (agentRegime == AgentRegime.PAYE)
+    if (agentRegime == PAYE)
       "^[a-zA-Z0-9 .,()!@-]*$"
     else
       "^[a-zA-Z0-9 ()&‘/,.-]*$"
@@ -45,8 +46,9 @@ object ChangeSubscriptionAddressForm {
   private val PAYE_MAX_LINE_LENGTH = 35
   private val CT_SA_MAX_LINE_LENGTH = 28
   private val CT_SA_MAX_LINE_4_LENGTH = 18
+  private val STT_MAX_LINE_1_LENGTH = 60
+  private val STT_MAX_LINE_LENGTH = 40
 
-//  TODO: 12792 See note line 107 in AddressLookupController
   def maxLen(
     agentRegime: AgentRegime,
     row: Int
@@ -54,6 +56,11 @@ object ChangeSubscriptionAddressForm {
     agentRegime match
       case PAYE => PAYE_MAX_LINE_LENGTH
       case CT | SA => if (row == 4) CT_SA_MAX_LINE_4_LENGTH else CT_SA_MAX_LINE_LENGTH
+      case STT => if (row == 1) STT_MAX_LINE_1_LENGTH else STT_MAX_LINE_LENGTH
+      
+//      TODO: 12792 Use MaxLineLengths instead in AddressLookupController
+  case class MaxLineLengths(line1Max: Int, line2Max: Int, line3Max: Int, line4Max: Int)    
+  def maxLengths(agentRegime: AgentRegime): List[Int] = (1 to 4).map(maxLen(agentRegime, _)).toList
 
   private def lineMapping(
     agentRegime: AgentRegime,

@@ -18,22 +18,23 @@ package uk.gov.hmrc.agentservicesaccount.controllers.subscriptions
 
 import play.api.i18n.I18nSupport
 import play.api.i18n.Lang
-import play.api.libs.json._
-import play.api.mvc._
+import play.api.libs.json.*
+import play.api.mvc.*
 import uk.gov.hmrc.agentservicesaccount.actions.Actions
 import uk.gov.hmrc.agentservicesaccount.config.AppConfig
 import uk.gov.hmrc.agentservicesaccount.connectors.AddressLookupConnector
-import uk.gov.hmrc.agentservicesaccount.controllers._
+import uk.gov.hmrc.agentservicesaccount.controllers.*
 import uk.gov.hmrc.agentservicesaccount.controllers.subscriptions.util.NextPageSelector.addressLookupFinish
 import uk.gov.hmrc.agentservicesaccount.controllers.subscriptions.util.NextPageSelector.getNextPage
+import uk.gov.hmrc.agentservicesaccount.forms.subscriptions.ChangeSubscriptionAddressForm.maxLengths
 import uk.gov.hmrc.agentservicesaccount.models.BusinessAddress
-import uk.gov.hmrc.agentservicesaccount.models.addresslookup._
+import uk.gov.hmrc.agentservicesaccount.models.addresslookup.*
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime
 import uk.gov.hmrc.agentservicesaccount.services.SessionCacheService
 import uk.gov.hmrc.agentservicesaccount.utils.RequestAwareLogging
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendController
 
-import javax.inject._
+import javax.inject.*
 import scala.concurrent.ExecutionContext
 import scala.concurrent.Future
 
@@ -101,14 +102,14 @@ with RequestAwareLogging {
     )
 
     val MIN_POSSIBLE_ALF_MAX_LENGTH = 35
+    val maxLengthsForAgentRegime = maxLengths(agentRegime)
 
     val manualAddressEntryConfig = ManualAddressEntryConfig(
 //      NOTE: 35 is min max length value that you can set with ALF. Our API for CT/SA requires 28 for lines1,2,3 and 18 for town
-//      TODO: 12792 Check for STT, and what other regimes needed wrt note above. Use maxLen method here from ChangeSubscriptionAddressForm
-      line1MaxLength = Some(Math.max(MIN_POSSIBLE_ALF_MAX_LENGTH, 35)),
-      line2MaxLength = Some(Math.max(MIN_POSSIBLE_ALF_MAX_LENGTH, 35)),
-      line3MaxLength = Some(Math.max(MIN_POSSIBLE_ALF_MAX_LENGTH, 35)),
-      townMaxLength = Some(Math.max(MIN_POSSIBLE_ALF_MAX_LENGTH, 35)),
+      line1MaxLength = Some(Math.max(MIN_POSSIBLE_ALF_MAX_LENGTH, maxLengthsForAgentRegime(0))),
+      line2MaxLength = Some(Math.max(MIN_POSSIBLE_ALF_MAX_LENGTH, maxLengthsForAgentRegime(1))),
+      line3MaxLength = Some(Math.max(MIN_POSSIBLE_ALF_MAX_LENGTH, maxLengthsForAgentRegime(2))),
+      townMaxLength = Some(Math.max(MIN_POSSIBLE_ALF_MAX_LENGTH, maxLengthsForAgentRegime(3))),
       mandatoryFields = Some(mandatoryFieldsConfig),
       showOrganisationName = Some(false)
     )
