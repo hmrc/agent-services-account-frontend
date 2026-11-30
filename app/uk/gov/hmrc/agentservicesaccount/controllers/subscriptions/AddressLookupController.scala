@@ -142,7 +142,6 @@ with RequestAwareLogging {
       case Some(addressJourneyId) =>
         for {
           confirmedAddressResponse <- alfConnector.getAddress(addressJourneyId)
-//          TODO: 12792 Need to merge line 3 and line 4 for STT
           newBusinessAddress = BusinessAddress(
             addressLine1 = confirmedAddressResponse.address.lines.get.head,
             addressLine2 = confirmedAddressResponse.address.lines.flatMap(_.drop(1).headOption),
