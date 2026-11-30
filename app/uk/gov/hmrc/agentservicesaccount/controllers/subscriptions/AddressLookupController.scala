@@ -26,7 +26,7 @@ import uk.gov.hmrc.agentservicesaccount.connectors.AddressLookupConnector
 import uk.gov.hmrc.agentservicesaccount.controllers.*
 import uk.gov.hmrc.agentservicesaccount.controllers.subscriptions.util.NextPageSelector.addressLookupFinish
 import uk.gov.hmrc.agentservicesaccount.controllers.subscriptions.util.NextPageSelector.getNextPage
-import uk.gov.hmrc.agentservicesaccount.forms.subscriptions.ChangeSubscriptionAddressForm.maxLengths
+import uk.gov.hmrc.agentservicesaccount.forms.subscriptions.ChangeSubscriptionAddressForm.maxLineLengths
 import uk.gov.hmrc.agentservicesaccount.models.BusinessAddress
 import uk.gov.hmrc.agentservicesaccount.models.addresslookup.*
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime
@@ -102,14 +102,14 @@ with RequestAwareLogging {
     )
 
     val MIN_POSSIBLE_ALF_MAX_LENGTH = 35
-    val maxLengthsForAgentRegime = maxLengths(agentRegime)
+    val maxLineLengthsForAgentRegime: List[Int] = maxLineLengths(agentRegime)
 
     val manualAddressEntryConfig = ManualAddressEntryConfig(
 //      NOTE: 35 is min max length value that you can set with ALF. Our API for CT/SA requires 28 for lines1,2,3 and 18 for town
-      line1MaxLength = Some(Math.max(MIN_POSSIBLE_ALF_MAX_LENGTH, maxLengthsForAgentRegime(0))),
-      line2MaxLength = Some(Math.max(MIN_POSSIBLE_ALF_MAX_LENGTH, maxLengthsForAgentRegime(1))),
-      line3MaxLength = Some(Math.max(MIN_POSSIBLE_ALF_MAX_LENGTH, maxLengthsForAgentRegime(2))),
-      townMaxLength = Some(Math.max(MIN_POSSIBLE_ALF_MAX_LENGTH, maxLengthsForAgentRegime(3))),
+      line1MaxLength = Some(Math.max(MIN_POSSIBLE_ALF_MAX_LENGTH, maxLineLengthsForAgentRegime(0))),
+      line2MaxLength = Some(Math.max(MIN_POSSIBLE_ALF_MAX_LENGTH, maxLineLengthsForAgentRegime(1))),
+      line3MaxLength = Some(Math.max(MIN_POSSIBLE_ALF_MAX_LENGTH, maxLineLengthsForAgentRegime(2))),
+      townMaxLength = Some(Math.max(MIN_POSSIBLE_ALF_MAX_LENGTH, maxLineLengthsForAgentRegime(3))),
       mandatoryFields = Some(mandatoryFieldsConfig),
       showOrganisationName = Some(false)
     )

@@ -31,7 +31,7 @@ case class BusinessAddress(
   def isUk: Boolean = countryCode == "GB"
 
   def toChangeSubscriptionAddressFormMapping: Map[String, String] = {
-    if (isUk) {
+    if (isUk)
       Map(
         ChangeSubscriptionAddressForm.line1Key -> addressLine1,
         ChangeSubscriptionAddressForm.line2Key -> addressLine2.getOrElse(""),
@@ -39,14 +39,13 @@ case class BusinessAddress(
         ChangeSubscriptionAddressForm.line4Key -> addressLine4.getOrElse(""),
         ChangeSubscriptionAddressForm.postcodeKey -> postalCode.getOrElse("")
       )
-    } else {
+    else
       Map(
         ChangeSubscriptionAddressForm.line1Key -> addressLine1,
         ChangeSubscriptionAddressForm.line2Key -> addressLine2.getOrElse(""),
         ChangeSubscriptionAddressForm.line3Key -> addressLine3.getOrElse(""),
         ChangeSubscriptionAddressForm.countryCodeKey -> countryCode
       )
-    }
   }
 
 }

@@ -55,12 +55,18 @@ object ChangeSubscriptionAddressForm {
   ): Int =
     agentRegime match
       case PAYE => PAYE_MAX_LINE_LENGTH
-      case CT | SA => if (row == 4) CT_SA_MAX_LINE_4_LENGTH else CT_SA_MAX_LINE_LENGTH
-      case STT => if (row == 1) STT_MAX_LINE_1_LENGTH else STT_MAX_LINE_LENGTH
+      case CT | SA =>
+        if (row == 4)
+          CT_SA_MAX_LINE_4_LENGTH
+        else
+          CT_SA_MAX_LINE_LENGTH
+      case STT =>
+        if (row == 1)
+          STT_MAX_LINE_1_LENGTH
+        else
+          STT_MAX_LINE_LENGTH
 
-//      TODO: 12792 Use MaxLineLengths instead in AddressLookupController
-  case class MaxLineLengths(line1Max: Int, line2Max: Int, line3Max: Int, line4Max: Int)
-  def maxLengths(agentRegime: AgentRegime): List[Int] = (1 to 4).map(maxLen(agentRegime, _)).toList
+  def maxLineLengths(agentRegime: AgentRegime): List[Int] = (1 to 4).map(maxLen(agentRegime, _)).toList
 
   private def lineMapping(
     agentRegime: AgentRegime,
