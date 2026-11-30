@@ -84,6 +84,7 @@ object ChangeSubscriptionAddressForm {
       .verifying(s"${agentRegime.msgPrefix}.error.country.required", _.length == 2)
   }
 
+//  TODO: 12792 Consolidate into one method with various params
 //  TODO: 12792 May need to create sttUKForm using play-conditional-form-mapping on lines 3 and 4
   // To use when ALF returns a UK address that will not pass submission validation or when the user chooses to edit a UK address from CYA
   def ukForm(agentRegime: AgentRegime): Form[BusinessAddress] = {
