@@ -16,17 +16,19 @@
 
 package uk.gov.hmrc.agentservicesaccount.forms.subscriptions
 
-import play.api.data.Forms._
+import play.api.data.Forms.*
 import play.api.data.Form
 import play.api.data.Mapping
 import play.api.i18n.Messages
 import uk.gov.hmrc.agentservicesaccount.forms.CommonValidators.CT_SA_EMAIL_MAX_LENGTH
 import uk.gov.hmrc.agentservicesaccount.forms.CommonValidators.PAYE_EMAIL_MAX_LENGTH
+import uk.gov.hmrc.agentservicesaccount.forms.CommonValidators.STT_EMAIL_MAX_LENGTH
 import uk.gov.hmrc.agentservicesaccount.forms.CommonValidators.trimmedText
 import uk.gov.hmrc.agentservicesaccount.forms.CommonValidators.useAsaDataMapping
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.EmailAddressFormValues
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.PAYE
+import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.STT
 import uk.gov.voa.play.form.ConditionalMappings.mandatoryIfFalse
 
 object SubscriptionEmailAddressForm {
@@ -43,10 +45,11 @@ object SubscriptionEmailAddressForm {
 
   private def emailAddressNewOptionalMapping(agentRegime: AgentRegime): Mapping[String] = {
     val maxLength =
-      if (agentRegime == PAYE)
-        PAYE_EMAIL_MAX_LENGTH
-      else
-        CT_SA_EMAIL_MAX_LENGTH
+      agentRegime match
+        case PAYE => PAYE_EMAIL_MAX_LENGTH
+        case STT => STT_EMAIL_MAX_LENGTH
+        case _ => CT_SA_EMAIL_MAX_LENGTH
+
     trimmedText
       .verifying(s"${agentRegime.msgPrefix}.email-address.input.error.empty", _.nonEmpty)
       .verifying(s"${agentRegime.msgPrefix}.email-address.input.error.length", x => x.isEmpty || x.length <= maxLength)

@@ -1,5 +1,5 @@
 /*
- * Copyright 2023 HM Revenue & Customs
+ * Copyright 2024 HM Revenue & Customs
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,118 +17,136 @@
 package uk.gov.hmrc.agentservicesaccount.forms.subscriptions
 
 import org.scalatest.matchers.should.Matchers
+import org.scalatest.prop.TableDrivenPropertyChecks
 import org.scalatest.wordspec.AnyWordSpec
 import play.api.i18n.Messages
-import uk.gov.hmrc.agentservicesaccount.forms.subscriptions.SubscriptionEmailAddressForm._
-import uk.gov.hmrc.agentservicesaccount.models.subscriptions.EmailAddressFormValues
-import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime
 import play.api.test.Helpers
 import uk.gov.hmrc.agentservicesaccount.forms.CommonValidators.CT_SA_EMAIL_MAX_LENGTH
-
-import scala.util.Random
+import uk.gov.hmrc.agentservicesaccount.forms.CommonValidators.PAYE_EMAIL_MAX_LENGTH
+import uk.gov.hmrc.agentservicesaccount.forms.CommonValidators.STT_EMAIL_MAX_LENGTH
+import uk.gov.hmrc.agentservicesaccount.forms.subscriptions.SubscriptionEmailAddressForm.*
+import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime
+import uk.gov.hmrc.agentservicesaccount.models.subscriptions.EmailAddressFormValues
 
 class SubscriptionEmailAddressFormSpec
 extends AnyWordSpec
-with Matchers {
+with Matchers
+with TableDrivenPropertyChecks:
 
-  val emptyValue = ""
-  val validNewEmailAddress = "joe@bloggs.com"
-  val invalidNewEmailAddress = "{][.',"
+  private val emptyValue = ""
+  private val validNewEmailAddress = "joe@bloggs.com"
+  private val invalidNewEmailAddress = "{][.',"
 
-  private val agentRegime = AgentRegime.CT
+  private implicit val messages: Messages = Helpers.stubMessages()
 
-  private val agentRegimePrefix = agentRegime.msgPrefix
+  private val regimesWithMaxLength = Table(
+    ("agentRegime", "maxLength"),
+    (AgentRegime.CT, CT_SA_EMAIL_MAX_LENGTH),
+    (AgentRegime.SA, CT_SA_EMAIL_MAX_LENGTH),
+    (AgentRegime.PAYE, PAYE_EMAIL_MAX_LENGTH),
+    (AgentRegime.STT, STT_EMAIL_MAX_LENGTH)
+  )
 
-  implicit val messages: Messages = Helpers.stubMessages()
-  private val initForm = form(agentRegime, "Agency Name")
+  private def emailOfLength(length: Int): String = "a".repeat(length - "@b.com".length) + "@b.com"
 
-  "form binding" should {
-    s"be successful when $emailAddressUseAsaDataKey true" in {
-      val emailAddressValues = List(
-        emptyValue,
-        validNewEmailAddress,
-        invalidNewEmailAddress
-      )
-      val params = Map(
-        emailAddressUseAsaDataKey -> true.toString,
-        emailAddressNewKey -> emailAddressValues(Random.nextInt(emailAddressValues.length))
-      )
+  forAll(regimesWithMaxLength):
+    (
+      agentRegime,
+      maxLength
+    ) =>
+      s"form for $agentRegime" should:
 
-      initForm.bind(params).value shouldBe Some(EmailAddressFormValues(useAsaData = true, None))
-    }
+        s"be successful when $emailAddressUseAsaDataKey true regardless of $emailAddressNewKey" in:
+          List(
+            emptyValue,
+            validNewEmailAddress,
+            invalidNewEmailAddress
+          ).foreach: newEmail =>
+            val params = Map(
+              emailAddressUseAsaDataKey -> true.toString,
+              emailAddressNewKey -> newEmail
+            )
 
-    s"be successful when $emailAddressUseAsaDataKey false and $emailAddressNewKey valid" in {
-      val params = Map(
-        emailAddressUseAsaDataKey -> false.toString,
-        emailAddressNewKey -> validNewEmailAddress
-      )
+            form(agentRegime, "Agency Name").bind(params).value shouldBe Some(EmailAddressFormValues(useAsaData = true, None))
 
-      initForm.bind(params).value shouldBe Some(EmailAddressFormValues(useAsaData = false, Some(validNewEmailAddress)))
-    }
+        s"be successful when $emailAddressUseAsaDataKey false and $emailAddressNewKey valid" in:
+          val params = Map(
+            emailAddressUseAsaDataKey -> false.toString,
+            emailAddressNewKey -> validNewEmailAddress
+          )
 
-    s"error when $emailAddressUseAsaDataKey empty" in {
-      val emailAddressValues = List(
-        emptyValue,
-        validNewEmailAddress,
-        invalidNewEmailAddress
-      )
-      val params = Map(
-        emailAddressUseAsaDataKey -> emptyValue,
-        emailAddressNewKey -> emailAddressValues(Random.nextInt(emailAddressValues.length))
-      )
+          form(agentRegime, "Agency Name").bind(params).value shouldBe Some(EmailAddressFormValues(useAsaData = false, Some(validNewEmailAddress)))
 
-      val validatedForm = initForm.bind(params)
-      validatedForm.hasErrors shouldBe true
-      validatedForm.error(emailAddressUseAsaDataKey).get.message shouldBe s"$agentRegimePrefix.email-address.use-asa.error.required"
-      validatedForm.errors.length shouldBe 1
-    }
+        s"be successful when $emailAddressNewKey is exactly the max length" in:
+          val email = emailOfLength(maxLength)
+          val params = Map(
+            emailAddressUseAsaDataKey -> false.toString,
+            emailAddressNewKey -> email
+          )
 
-    s"error when $emailAddressUseAsaDataKey false and $emailAddressNewKey empty" in {
-      val params = Map(
-        emailAddressUseAsaDataKey -> false.toString,
-        emailAddressNewKey -> emptyValue
-      )
+          form(agentRegime, "Agency Name").bind(params).value shouldBe Some(EmailAddressFormValues(useAsaData = false, Some(email)))
 
-      val validatedForm = initForm.bind(params)
-      validatedForm.hasErrors shouldBe true
-      validatedForm.error(emailAddressNewKey).get.message shouldBe s"$agentRegimePrefix.email-address.input.error.empty"
-      validatedForm.errors.length shouldBe 1
-    }
+        s"be successful when $emailAddressNewKey is the shortest valid email" in:
+          val params = Map(
+            emailAddressUseAsaDataKey -> false.toString,
+            emailAddressNewKey -> "@"
+          )
 
-    s"error when $emailAddressUseAsaDataKey false and $emailAddressNewKey too long" in {
-      val tooLongEmail: String = Iterator.continually(Random.nextPrintableChar()).filter(_.isLetter).take(CT_SA_EMAIL_MAX_LENGTH).mkString + "@email.com"
-      val params = Map(
-        emailAddressUseAsaDataKey -> false.toString,
-        emailAddressNewKey -> tooLongEmail
-      )
+          form(agentRegime, "Agency Name").bind(params).value shouldBe Some(EmailAddressFormValues(useAsaData = false, Some("@")))
 
-      val validatedForm = initForm.bind(params)
-      validatedForm.hasErrors shouldBe true
-      validatedForm.error(emailAddressNewKey).get.message shouldBe s"$agentRegimePrefix.email-address.input.error.length"
-      validatedForm.errors.length shouldBe 1
-    }
+        s"error when $emailAddressUseAsaDataKey empty" in:
+          List(
+            emptyValue,
+            validNewEmailAddress,
+            invalidNewEmailAddress
+          ).foreach: newEmail =>
+            val params = Map(
+              emailAddressUseAsaDataKey -> emptyValue,
+              emailAddressNewKey -> newEmail
+            )
 
-    s"error when $emailAddressUseAsaDataKey false and $emailAddressNewKey invalid" in {
-      val params = Map(
-        emailAddressUseAsaDataKey -> false.toString,
-        emailAddressNewKey -> invalidNewEmailAddress
-      )
+            val validatedForm = form(agentRegime, "Agency Name").bind(params)
+            validatedForm.hasErrors shouldBe true
+            validatedForm.error(emailAddressUseAsaDataKey).get.message shouldBe s"${agentRegime.msgPrefix}.email-address.use-asa.error.required"
+            validatedForm.errors.length shouldBe 1
 
-      val validatedForm = initForm.bind(params)
-      validatedForm.hasErrors shouldBe true
-      validatedForm.error(emailAddressNewKey).get.message shouldBe s"$agentRegimePrefix.email-address.input.error.invalid"
-      validatedForm.errors.length shouldBe 1
-    }
+        s"error when $emailAddressUseAsaDataKey false and $emailAddressNewKey empty" in:
+          val params = Map(
+            emailAddressUseAsaDataKey -> false.toString,
+            emailAddressNewKey -> emptyValue
+          )
 
-    "unbind EmailAddressFormValues" in {
-      val unboundForm = initForm.mapping.unbind(EmailAddressFormValues(useAsaData = true, Some(validNewEmailAddress)))
+          val validatedForm = form(agentRegime, "Agency Name").bind(params)
+          validatedForm.hasErrors shouldBe true
+          validatedForm.error(emailAddressNewKey).get.message shouldBe s"${agentRegime.msgPrefix}.email-address.input.error.empty"
+          validatedForm.errors.length shouldBe 1
 
-      unboundForm shouldBe Map(
-        emailAddressUseAsaDataKey -> true.toString,
-        emailAddressNewKey -> validNewEmailAddress
-      )
-    }
+        s"error when $emailAddressUseAsaDataKey false and $emailAddressNewKey is one character over the max length" in:
+          val params = Map(
+            emailAddressUseAsaDataKey -> false.toString,
+            emailAddressNewKey -> emailOfLength(maxLength + 1)
+          )
 
-  }
+          val validatedForm = form(agentRegime, "Agency Name").bind(params)
+          validatedForm.hasErrors shouldBe true
+          validatedForm.error(emailAddressNewKey).get.message shouldBe s"${agentRegime.msgPrefix}.email-address.input.error.length"
+          validatedForm.errors.length shouldBe 1
 
-}
+        s"error when $emailAddressUseAsaDataKey false and $emailAddressNewKey has no @ symbol" in:
+          val params = Map(
+            emailAddressUseAsaDataKey -> false.toString,
+            emailAddressNewKey -> invalidNewEmailAddress
+          )
+
+          val validatedForm = form(agentRegime, "Agency Name").bind(params)
+          validatedForm.hasErrors shouldBe true
+          validatedForm.error(emailAddressNewKey).get.message shouldBe s"${agentRegime.msgPrefix}.email-address.input.error.invalid"
+          validatedForm.errors.length shouldBe 1
+
+        "unbind EmailAddressFormValues" in:
+          val unboundForm = form(agentRegime, "Agency Name").mapping.unbind(EmailAddressFormValues(useAsaData = true, Some(validNewEmailAddress)))
+
+          unboundForm shouldBe Map(
+            emailAddressUseAsaDataKey -> true.toString,
+            emailAddressNewKey -> validNewEmailAddress
+          )

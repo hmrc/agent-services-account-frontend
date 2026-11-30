@@ -510,6 +510,16 @@ asa.agent-regime.stt.phone-number.use-asa.error.required=Enter the phone number 
 asa.agent-regime.stt.phone-number.new-input.error.empty=Enter a UK phone number
 asa.agent-regime.stt.phone-number.new-input.error.invalid=Enter a UK phone number, like 07700 900 982 or +44 808 157 0192
 
+asa.agent-regime.stt.email-address.title=What email address should we use to contact you about Securities Transfer Tax?
+asa.agent-regime.stt.email-address.heading=What email address should we use to contact {0} about Securities Transfer Tax?
+asa.agent-regime.stt.email-address.use-asa.false=I want to use a different email address for Securities Transfer Tax
+asa.agent-regime.stt.email-address.new-input.label=Enter an email address
+asa.agent-regime.stt.email-address.new-input.hint=We’ll send a code to this email address to confirm it
+asa.agent-regime.stt.email-address.use-asa.error.required=Select the email address we should use to contact {0} about Securities Transfer Tax
+asa.agent-regime.stt.email-address.input.error.empty=Enter an email address
+asa.agent-regime.stt.email-address.input.error.length=Enter an email address that is 132 characters or less.
+asa.agent-regime.stt.email-address.input.error.invalid=Enter an email address in the correct format, for example name@example.com
+
 # Custom UR banner
 banner.heading=Help improve HMRC services
 banner.link1=Try out our new access groups feature

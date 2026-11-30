@@ -510,6 +510,16 @@ asa.agent-regime.stt.phone-number.use-asa.error.required=Nodwch y rhif ffôn y d
 asa.agent-regime.stt.phone-number.new-input.error.empty=Nodwch rif ffôn yn y DU
 asa.agent-regime.stt.phone-number.new-input.error.invalid=Nodwch rif ffôn yn y DU, megis 07700 900 982 neu +44 808 157 0192
 
+asa.agent-regime.stt.email-address.title=Pa gyfeiriad e-bost ddylem ei ddefnyddio i gysylltu â chi ynglŷn â Treth ar Drosglwyddo Gwarantau?
+asa.agent-regime.stt.email-address.heading=Pa gyfeiriad e-bost ddylem ei ddefnyddio i gysylltu â {0} ynglŷn â Treth ar Drosglwyddo Gwarantau?
+asa.agent-regime.stt.email-address.use-asa.false=Hoffwn ddefnyddio cyfeiriad e-bost gwahanol ar gyfer Treth ar Drosglwyddo Gwarantau
+asa.agent-regime.stt.email-address.new-input.label=Nodwch gyfeiriad e-bost
+asa.agent-regime.stt.email-address.new-input.hint=Byddwn yn anfon cod i’r cyfeiriad e-bost hwn i’w gadarnhau
+asa.agent-regime.stt.email-address.use-asa.error.required=Dewiswch y cyfeiriad e-bost y dylem ei ddefnyddio i gysylltu â {0} ynglŷn â Treth ar Drosglwyddo Gwarantau
+asa.agent-regime.stt.email-address.input.error.empty=Nodwch gyfeiriad e-bost
+asa.agent-regime.stt.email-address.input.error.length=Nodwch gyfeiriad e-bost sy’n 132 o gymeriadau neu lai.
+asa.agent-regime.stt.email-address.input.error.invalid=Nodwch gyfeiriad e-bost yn y fformat cywir, er enghraifft name@example.com
+
 # Custom UR banner
 banner.heading=Helpwch i wella CThEF
 banner.link1=Rhowch gynnig ar y nodwedd grwpiau mynediad
