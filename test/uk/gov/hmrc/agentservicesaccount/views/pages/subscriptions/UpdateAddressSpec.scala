@@ -29,6 +29,7 @@ import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime
 import uk.gov.hmrc.agentservicesaccount.views.ViewBaseSpec
 import uk.gov.hmrc.agentservicesaccount.views.html.pages.subscriptions.update_address
 
+//TODO: 12792 Will need test for merging lines 3 and 4 in STT here
 class UpdateAddressSpec
 extends ViewBaseSpec {
 
