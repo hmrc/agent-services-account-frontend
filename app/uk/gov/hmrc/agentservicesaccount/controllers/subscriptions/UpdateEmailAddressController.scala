@@ -27,6 +27,7 @@ import uk.gov.hmrc.agentservicesaccount.forms.subscriptions.SubscriptionEmailAdd
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.EmailAddressFormValues
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.PAYE
+import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.STT
 import uk.gov.hmrc.agentservicesaccount.services.EmailVerificationService
 import uk.gov.hmrc.agentservicesaccount.services.SessionCacheService
 import uk.gov.hmrc.agentservicesaccount.utils.EmailDomainValidation
@@ -152,7 +153,7 @@ with RequestAwareLogging {
 
   def showSaCtCustomPage(agentRegime: AgentRegime): Action[AnyContent] = actions.authActionWithSubscriptionJourney(agentRegime).async { implicit request =>
     agentRegime match {
-      case PAYE => Future.successful(Redirect(routes.UpdateEmailAddressController.showPage(PAYE)))
+      case PAYE | STT => Future.successful(Redirect(routes.UpdateEmailAddressController.showPage(agentRegime)))
       case _ =>
         val journey = request.subscriptionJourney
 

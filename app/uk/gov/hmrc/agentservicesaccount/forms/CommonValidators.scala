@@ -27,6 +27,7 @@ import scala.annotation.tailrec
 object CommonValidators {
 
   val PAYE_EMAIL_MAX_LENGTH = 129
+  val STT_EMAIL_MAX_LENGTH = 132
   val CT_SA_EMAIL_MAX_LENGTH = 50
 
   val trimmedText: Mapping[String] = text.transform[String](x => x.trim, x => x)

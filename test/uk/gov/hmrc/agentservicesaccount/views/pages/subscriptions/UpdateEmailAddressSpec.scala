@@ -20,6 +20,7 @@ import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
 import org.scalatest.matchers.must.Matchers.*
+import org.scalatest.prop.TableDrivenPropertyChecks
 import play.api.data.Form
 import uk.gov.hmrc.agentservicesaccount.forms.subscriptions.SubscriptionEmailAddressForm
 import uk.gov.hmrc.agentservicesaccount.forms.subscriptions.SubscriptionEmailAddressForm.emailAddressNewKey
@@ -30,214 +31,189 @@ import uk.gov.hmrc.agentservicesaccount.views.ViewBaseSpec
 import uk.gov.hmrc.agentservicesaccount.views.html.pages.subscriptions.update_email_address
 
 class UpdateEmailAddressSpec
-extends ViewBaseSpec {
+extends ViewBaseSpec
+with TableDrivenPropertyChecks:
 
   private val view: update_email_address = inject[update_email_address]
   private val asaDetailsAgencyName = "ABC-No.1 Accountants"
   private val asaDetailsAgencyEmail = "joe@bloggs.com"
 
-  private val agentRegime = AgentRegime.PAYE
-
-  private val agentRegimePrefix = agentRegime.msgPrefix
-
-  private val emailAddressForm: Form[EmailAddressFormValues] = SubscriptionEmailAddressForm.form(agentRegime, "Agency Name")
-
-  private val formWithUseAsaError: Form[EmailAddressFormValues] = emailAddressForm.withError(
-    key = emailAddressUseAsaDataKey,
-    message = messages(s"$agentRegimePrefix.email-address.use-asa.error.required")
-  )
-  private val formWithNewEmailAddressError: Form[EmailAddressFormValues] = emailAddressForm.withError(
-    key = emailAddressNewKey,
-    message = messages(s"$agentRegimePrefix.email-address.input.error.empty")
+  private val agentRegimes = Table(
+    "agentRegime",
+    AgentRegime.PAYE,
+    AgentRegime.STT
   )
 
-  def render(
-    form: Form[EmailAddressFormValues],
-    validEmailAddressOpt: Option[String] = Some(asaDetailsAgencyEmail)
-  ): Document = Jsoup.parse(
-    view(
-      form,
-      asaDetailsAgencyName,
-      validEmailAddressOpt,
-      agentRegime
-    )(
-      messages,
-      fakeRequest,
-      appConfig
-    ).body
-  )
+  forAll(agentRegimes): agentRegime =>
+    val agentRegimePrefix = agentRegime.msgPrefix
 
-  private val title: String = messages(s"$agentRegimePrefix.email-address.title")
-  private val heading: String = messages(s"$agentRegimePrefix.email-address.heading", asaDetailsAgencyName)
+    val emailAddressForm: Form[EmailAddressFormValues] = SubscriptionEmailAddressForm.form(agentRegime, "Agency Name")
 
-  "update_email_address" when {
+    val formWithUseAsaError: Form[EmailAddressFormValues] = emailAddressForm.withError(
+      key = emailAddressUseAsaDataKey,
+      message = messages(s"$agentRegimePrefix.email-address.use-asa.error.required")
+    )
+    val formWithNewEmailAddressError: Form[EmailAddressFormValues] = emailAddressForm.withError(
+      key = emailAddressNewKey,
+      message = messages(s"$agentRegimePrefix.email-address.input.error.empty")
+    )
 
-    def testServiceStaticContent(doc: Document): Unit = {
+    def render(
+      form: Form[EmailAddressFormValues],
+      validEmailAddressOpt: Option[String] = Some(asaDetailsAgencyEmail)
+    ): Document = Jsoup.parse(
+      view(
+        form,
+        asaDetailsAgencyName,
+        validEmailAddressOpt,
+        agentRegime
+      )(
+        messages,
+        fakeRequest,
+        appConfig
+      ).body
+    )
 
-      "have the correct service name text" in {
-        doc.select(".govuk-service-navigation__text").first.text() mustBe "Agent services account"
-      }
-      "have the correct sign out link" in {
-        doc.select(".hmrc-sign-out-nav__link").first.text() mustBe "Sign out"
-        doc.select(".hmrc-sign-out-nav__link").first.attr("href") mustBe "/agent-services-account/sign-out"
-      }
-      "have the correct back link" in {
-        doc.select(".govuk-back-link").first.text() mustBe "Back"
-        doc.select(".govuk-back-link").first.attr("href") mustBe "#"
-      }
-    }
+    val title: String = messages(s"$agentRegimePrefix.email-address.title")
+    val heading: String = messages(s"$agentRegimePrefix.email-address.heading", asaDetailsAgencyName)
 
-    def testPageStaticContent(doc: Document): Unit = {
+    s"update_email_address for $agentRegime" when:
 
-      "have the correct h1 heading" in {
-        doc.select("h1").first.text() mustBe heading
-      }
+      def testServiceStaticContent(doc: Document): Unit =
 
-      "have the correct continue button" in {
-        doc.select(".govuk-button").first.text() mustBe "Continue"
-      }
-    }
+        "have the correct service name text" in:
+          doc.select(".govuk-service-navigation__text").first.text() mustBe "Agent services account"
 
-    "first viewing page" should {
+        "have the correct sign out link" in:
+          doc.select(".hmrc-sign-out-nav__link").first.text() mustBe "Sign out"
+          doc.select(".hmrc-sign-out-nav__link").first.attr("href") mustBe "/agent-services-account/sign-out"
 
-      val doc: Document = render(emailAddressForm)
+        "have the correct back link" in:
+          doc.select(".govuk-back-link").first.text() mustBe "Back"
+          doc.select(".govuk-back-link").first.attr("href") mustBe "#"
 
-      testServiceStaticContent(doc)
+      def testPageStaticContent(doc: Document): Unit =
 
-      testPageStaticContent(doc)
+        "have the correct h1 heading" in:
+          doc.select("h1").first.text() mustBe heading
 
-      "display the correct page title" in {
-        doc.title() mustBe s"$title - Agent services account - GOV.UK"
-      }
+        "have the correct continue button" in:
+          doc.select(".govuk-button").first.text() mustBe "Continue"
 
-      "display correct radio options" in {
-        val radios = doc.select(".govuk-radios__item")
-        radios.size() mustBe 2
-        radios.get(0).text() mustBe asaDetailsAgencyEmail
-        radios.get(0).select("input").attr("name") mustBe emailAddressUseAsaDataKey
-        radios.get(1).text() mustBe messages(s"$agentRegimePrefix.email-address.use-asa.false")
-        radios.get(1).select("input").attr("name") mustBe emailAddressUseAsaDataKey
-      }
+      "first viewing page" should:
 
-      "hide the conditional new email address input" in {
-        val conditionalHidden = doc.select(".govuk-radios__conditional--hidden")
-        conditionalHidden.size() mustBe 1
-        conditionalHidden.text() mustBe messages(s"$agentRegimePrefix.email-address.new-input.label") + " " + messages(
-          s"$agentRegimePrefix.email-address.new-input.hint"
+        val doc: Document = render(emailAddressForm)
+
+        testServiceStaticContent(doc)
+
+        testPageStaticContent(doc)
+
+        "display the correct page title" in:
+          doc.title() mustBe s"$title - Agent services account - GOV.UK"
+
+        "display correct radio options" in:
+          val radios = doc.select(".govuk-radios__item")
+          radios.size() mustBe 2
+          radios.get(0).text() mustBe asaDetailsAgencyEmail
+          radios.get(0).select("input").attr("name") mustBe emailAddressUseAsaDataKey
+          radios.get(1).text() mustBe messages(s"$agentRegimePrefix.email-address.use-asa.false")
+          radios.get(1).select("input").attr("name") mustBe emailAddressUseAsaDataKey
+
+        "hide the conditional new email address input" in:
+          val conditionalHidden = doc.select(".govuk-radios__conditional--hidden")
+          conditionalHidden.size() mustBe 1
+          conditionalHidden.text() mustBe messages(s"$agentRegimePrefix.email-address.new-input.label") + " " + messages(
+            s"$agentRegimePrefix.email-address.new-input.hint"
+          )
+          conditionalHidden.select(".govuk-input").attr("name") mustBe emailAddressNewKey
+
+      "when 'new email address' option is selected" should:
+
+        val filledForm: Form[EmailAddressFormValues] = emailAddressForm.fill(
+          EmailAddressFormValues(
+            useAsaData = false,
+            newEmailAddress = Some("hello@new.com")
+          )
         )
-        conditionalHidden.select(".govuk-input").attr("name") mustBe emailAddressNewKey
-      }
-    }
 
-    "when 'new email address' option is selected" should {
+        val doc: Document = render(filledForm)
 
-      val filledForm: Form[EmailAddressFormValues] = emailAddressForm.fill(
-        EmailAddressFormValues(
-          useAsaData = false,
-          newEmailAddress = Some("hello@new.com")
+        "show the conditional input section" in:
+          val conditional = doc.select(".govuk-radios__conditional").first()
+          conditional.hasClass("govuk-radios__conditional--hidden") mustBe false
+
+        "have the new email address input present" in:
+          doc.select("#emailAddressNew").size() mustBe 1
+
+        "pre-fill the new email address input" in:
+          doc.select("#emailAddressNew").`val`() mustBe "hello@new.com"
+
+        "have the correct radio selected" in:
+          val radios = doc.select("input[name=emailAddressUseAsaData]")
+          radios.get(1).hasAttr("checked") mustBe true
+
+      "form is submitted with useAsa errors should" should:
+
+        val doc: Document = render(formWithUseAsaError)
+
+        testServiceStaticContent(doc)
+
+        testPageStaticContent(doc)
+
+        "display error prefix on page title" in:
+          doc.title() mustBe s"Error: $title - Agent services account - GOV.UK"
+
+        "display correct error summary link" in:
+          val errorLink: Element = doc.select(".govuk-error-summary__list a").first()
+          errorLink.text() mustBe messages(s"$agentRegimePrefix.email-address.use-asa.error.required")
+          errorLink.attr("href") mustBe s"#$emailAddressUseAsaDataKey"
+
+        "display error styling on form" in:
+          doc.select(".govuk-form-group--error").size() mustBe 1
+
+        "display error message on form" in:
+          doc.select(".govuk-error-message").text() mustBe s"Error: ${messages(s"$agentRegimePrefix.email-address.use-asa.error.required")}"
+
+      "form is submitted with newEmailAddress errors should" should:
+
+        val doc: Document = render(formWithNewEmailAddressError)
+
+        testServiceStaticContent(doc)
+
+        testPageStaticContent(doc)
+
+        "display error prefix on page title" in:
+          doc.title() mustBe s"Error: $title - Agent services account - GOV.UK"
+
+        "display correct error summary link" in:
+          val errorLink: Element = doc.select(".govuk-error-summary__list a").first()
+          errorLink.text() mustBe messages(s"$agentRegimePrefix.email-address.input.error.empty")
+          errorLink.attr("href") mustBe s"#$emailAddressNewKey"
+
+        "display error styling on form" in:
+          doc.select(".govuk-form-group--error").size() mustBe 1
+
+        "display error message on form" in:
+          doc.select(".govuk-error-message").text() mustBe s"Error: ${messages(s"$agentRegimePrefix.email-address.input.error.empty")}"
+
+      "when subscription phone number empty" should:
+
+        val filledForm: Form[EmailAddressFormValues] = emailAddressForm.fill(
+          EmailAddressFormValues(
+            useAsaData = false,
+            newEmailAddress = Some("hello@new.com")
+          )
         )
-      )
 
-      val doc: Document = render(filledForm)
+        val doc: Document = render(filledForm, validEmailAddressOpt = None)
 
-      "show the conditional input section" in {
-        val conditional = doc.select(".govuk-radios__conditional").first()
-        conditional.hasClass("govuk-radios__conditional--hidden") mustBe false
-      }
+        "show no radios and include the hidden input set to false" in:
+          val radios = doc.select(".govuk-radios")
+          radios.size() mustBe 0
+          doc.html() should include(s"<input type=\"hidden\" name=\"$emailAddressUseAsaDataKey\" value=\"false\">")
 
-      "have the new email address input present" in {
-        doc.select("#emailAddressNew").size() mustBe 1
-      }
+        "have the single email address input present" in:
+          doc.select("#emailAddressNew").size() mustBe 1
 
-      "pre-fill the new email address input" in {
-        doc.select("#emailAddressNew").`val`() mustBe "hello@new.com"
-      }
-
-      "have the correct radio selected" in {
-        val radios = doc.select("input[name=emailAddressUseAsaData]")
-        radios.get(1).hasAttr("checked") mustBe true
-      }
-    }
-
-    "form is submitted with useAsa errors should" should {
-
-      val doc: Document = render(formWithUseAsaError)
-
-      testServiceStaticContent(doc)
-
-      testPageStaticContent(doc)
-
-      "display error prefix on page title" in {
-        doc.title() mustBe s"Error: $title - Agent services account - GOV.UK"
-      }
-
-      "display correct error summary link" in {
-        val errorLink: Element = doc.select(".govuk-error-summary__list a").first()
-        errorLink.text() mustBe messages(s"$agentRegimePrefix.email-address.use-asa.error.required")
-        errorLink.attr("href") mustBe s"#$emailAddressUseAsaDataKey"
-      }
-
-      "display error styling on form" in {
-        doc.select(".govuk-form-group--error").size() mustBe 1
-      }
-
-      "display error message on form" in {
-        doc.select(".govuk-error-message").text() mustBe s"Error: ${messages(s"$agentRegimePrefix.email-address.use-asa.error.required")}"
-      }
-    }
-
-    "form is submitted with newEmailAddress errors should" should {
-
-      val doc: Document = render(formWithNewEmailAddressError)
-
-      testServiceStaticContent(doc)
-
-      testPageStaticContent(doc)
-
-      "display error prefix on page title" in {
-        doc.title() mustBe s"Error: $title - Agent services account - GOV.UK"
-      }
-
-      "display correct error summary link" in {
-        val errorLink: Element = doc.select(".govuk-error-summary__list a").first()
-        errorLink.text() mustBe messages(s"$agentRegimePrefix.email-address.input.error.empty")
-        errorLink.attr("href") mustBe s"#$emailAddressNewKey"
-      }
-
-      "display error styling on form" in {
-        doc.select(".govuk-form-group--error").size() mustBe 1
-      }
-
-      "display error message on form" in {
-        doc.select(".govuk-error-message").text() mustBe s"Error: ${messages(s"$agentRegimePrefix.email-address.input.error.empty")}"
-      }
-    }
-
-    "when subscription phone number empty" should {
-
-      val filledForm: Form[EmailAddressFormValues] = emailAddressForm.fill(
-        EmailAddressFormValues(
-          useAsaData = false,
-          newEmailAddress = Some("hello@new.com")
-        )
-      )
-
-      val doc: Document = render(filledForm, validEmailAddressOpt = None)
-
-      "show no radios and include the hidden input set to false" in {
-        val radios = doc.select(".govuk-radios")
-        radios.size() mustBe 0
-        doc.html() should include(s"<input type=\"hidden\" name=\"$emailAddressUseAsaDataKey\" value=\"false\">")
-      }
-
-      "have the single email address input present" in {
-        doc.select("#emailAddressNew").size() mustBe 1
-      }
-
-      "pre-fill the single email address input" in {
-        doc.select("#emailAddressNew").`val`() mustBe "hello@new.com"
-      }
-    }
-  }
-
-}
+        "pre-fill the single email address input" in:
+          doc.select("#emailAddressNew").`val`() mustBe "hello@new.com"

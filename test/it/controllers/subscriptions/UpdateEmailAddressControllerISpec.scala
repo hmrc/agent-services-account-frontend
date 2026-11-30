@@ -18,21 +18,20 @@ package it.controllers.subscriptions
 
 import org.jsoup.Jsoup
 import play.api.test.Helpers.*
-import stubs.AgentServicesAccountStubs.givenGetAgentRecord
 import stubs.AgentServicesAccountStubs.stubASAGetResponseError
-import stubs.EmailVerificationStubs.givenCheckEmailSuccess
+import stubs.AgentServicesAccountStubs.givenGetAgentRecord
 import stubs.EmailVerificationStubs.givenVerifyEmailSuccess
+import stubs.EmailVerificationStubs.givenCheckEmailSuccess
 import support.ComponentBaseISpec
 import uk.gov.hmrc.agentservicesaccount.controllers.emailPendingVerificationKey
 import uk.gov.hmrc.agentservicesaccount.forms.CommonValidators.CT_SA_EMAIL_MAX_LENGTH
-import uk.gov.hmrc.agentservicesaccount.forms.subscriptions.SubscriptionEmailAddressForm.emailAddressNewKey
 import uk.gov.hmrc.agentservicesaccount.forms.subscriptions.SubscriptionEmailAddressForm.emailAddressUseAsaDataKey
-import uk.gov.hmrc.agentservicesaccount.models.emailverification.CompletedEmail
+import uk.gov.hmrc.agentservicesaccount.forms.subscriptions.SubscriptionEmailAddressForm.emailAddressNewKey
 import uk.gov.hmrc.agentservicesaccount.models.emailverification.VerificationStatusResponse
-import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime
-import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.CT
-import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.PAYE
+import uk.gov.hmrc.agentservicesaccount.models.emailverification.CompletedEmail
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.SA
+import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.PAYE
+import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.CT
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.STT
 import uk.gov.hmrc.agentservicesaccount.repository.SessionCacheRepository
 
@@ -43,8 +42,12 @@ extends ComponentBaseISpec {
 
   private val repo = inject[SessionCacheRepository]
 
-//  TODO: 12412 Add STT when implemented
-  private val agentRegimes = List(CT, PAYE, SA)
+  private val agentRegimes = List(
+    CT,
+    PAYE,
+    SA,
+    STT
+  )
 
   agentRegimes.foreach(agentRegime => {
     val updateEmailAddressPath = s"$subscriptionStartPath/$agentRegime/email-address"
@@ -145,7 +148,7 @@ extends ComponentBaseISpec {
         (subscriptionFullJourney(agentRegime), "check-your-answers")
       )
 
-      if (agentRegime != PAYE) {
+      if (List(CT, SA).contains(agentRegime)) {
         "update journey and redirect to email-address-too-long when using ASA email address that is too long" in {
           givenAuthorisedAsAgentWith(arn.value)
           givenGetAgentRecord(agentRecord)
@@ -306,6 +309,22 @@ extends ComponentBaseISpec {
 
       result.status shouldBe SEE_OTHER
       result.header(LOCATION) shouldBe Some(s"$subscriptionStartPath/PAYE/email-address")
+    }
+  }
+
+  val customEmailAddressPathFromStt = s"$subscriptionStartPath/STT/email-address-too-long"
+
+  s"GET $customEmailAddressPathFromStt" should {
+    "redirect to /subscription/STT/email-address" in {
+
+      givenAuthorisedAsAgentWith(arn.value)
+      givenGetAgentRecord(agentRecord)
+      stubASAGetResponseError(arn, NOT_FOUND)
+
+      val result = get(customEmailAddressPathFromStt)
+
+      result.status shouldBe SEE_OTHER
+      result.header(LOCATION) shouldBe Some(s"$subscriptionStartPath/STT/email-address")
     }
   }
 
