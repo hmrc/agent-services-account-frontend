@@ -17,6 +17,7 @@
 package uk.gov.hmrc.agentservicesaccount.models
 
 import play.api.libs.json.*
+import uk.gov.hmrc.agentservicesaccount.forms.subscriptions.ChangeSubscriptionAddressForm
 
 case class BusinessAddress(
   addressLine1: String,
@@ -28,6 +29,25 @@ case class BusinessAddress(
 ) {
 
   def isUk: Boolean = countryCode == "GB"
+
+  def toChangeSubscriptionAddressFormMapping: Map[String, String] = {
+    if (isUk) {
+      Map(
+        ChangeSubscriptionAddressForm.line1Key -> addressLine1,
+        ChangeSubscriptionAddressForm.line2Key -> addressLine2.getOrElse(""),
+        ChangeSubscriptionAddressForm.line3Key -> addressLine3.getOrElse(""),
+        ChangeSubscriptionAddressForm.line4Key -> addressLine4.getOrElse(""),
+        ChangeSubscriptionAddressForm.postcodeKey -> postalCode.getOrElse("")
+      )
+    } else {
+      Map(
+        ChangeSubscriptionAddressForm.line1Key -> addressLine1,
+        ChangeSubscriptionAddressForm.line2Key -> addressLine2.getOrElse(""),
+        ChangeSubscriptionAddressForm.line3Key -> addressLine3.getOrElse(""),
+        ChangeSubscriptionAddressForm.countryCodeKey -> countryCode
+      )
+    }
+  }
 
 }
 

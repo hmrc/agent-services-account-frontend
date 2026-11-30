@@ -16,6 +16,7 @@
 
 package uk.gov.hmrc.agentservicesaccount.models.subscriptions
 
+import play.api.data.Form
 import play.api.libs.json.Json
 import play.api.libs.json.OFormat
 import uk.gov.hmrc.agentservicesaccount.forms.subscriptions.ChangeSubscriptionAddressForm
@@ -74,33 +75,17 @@ case class SubscriptionJourney(
         addressAnswer
       else
         asaDetails.agencyAddress
-//        TODO: 12792 Create mapping and bind helper functions for use here
+//        TODO: 12792 Implement for STT
+    def simpleFormFold(form: Form[BusinessAddress]): Boolean = form.fold(_ => false, _ => true)
     (agentRegime, optAddress) match {
       case (_, Some(address)) if address.isUk =>
-        ChangeSubscriptionAddressForm.ukForm(agentRegime).bind(
-          Map(
-            ChangeSubscriptionAddressForm.line1Key -> address.addressLine1,
-            ChangeSubscriptionAddressForm.line2Key -> address.addressLine2.getOrElse(""),
-            ChangeSubscriptionAddressForm.line3Key -> address.addressLine3.getOrElse(""),
-            ChangeSubscriptionAddressForm.line4Key -> address.addressLine4.getOrElse(""),
-            ChangeSubscriptionAddressForm.postcodeKey -> address.postalCode.getOrElse("")
-          )
-        ).fold(
-          _ => false,
-          _ => true
-        )
+        simpleFormFold(ChangeSubscriptionAddressForm.ukForm(agentRegime).bind(
+          address.toChangeSubscriptionAddressFormMapping
+        ))
       case (CT | SA, Some(address)) if !address.isUk =>
-        ChangeSubscriptionAddressForm.nonUkForm(agentRegime).bind(
-          Map(
-            ChangeSubscriptionAddressForm.line1Key -> address.addressLine1,
-            ChangeSubscriptionAddressForm.line2Key -> address.addressLine2.getOrElse(""),
-            ChangeSubscriptionAddressForm.line3Key -> address.addressLine3.getOrElse(""),
-            ChangeSubscriptionAddressForm.countryCodeKey -> address.countryCode
-          )
-        ).fold(
-          _ => false,
-          _ => true
-        )
+        simpleFormFold(ChangeSubscriptionAddressForm.nonUkForm(agentRegime).bind(
+          address.toChangeSubscriptionAddressFormMapping
+        ))
       case _ => false
     }
   }
