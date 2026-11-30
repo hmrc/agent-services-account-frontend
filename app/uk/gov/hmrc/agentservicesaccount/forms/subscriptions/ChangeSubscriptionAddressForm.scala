@@ -57,9 +57,9 @@ object ChangeSubscriptionAddressForm {
       case PAYE => PAYE_MAX_LINE_LENGTH
       case CT | SA => if (row == 4) CT_SA_MAX_LINE_4_LENGTH else CT_SA_MAX_LINE_LENGTH
       case STT => if (row == 1) STT_MAX_LINE_1_LENGTH else STT_MAX_LINE_LENGTH
-      
+
 //      TODO: 12792 Use MaxLineLengths instead in AddressLookupController
-  case class MaxLineLengths(line1Max: Int, line2Max: Int, line3Max: Int, line4Max: Int)    
+  case class MaxLineLengths(line1Max: Int, line2Max: Int, line3Max: Int, line4Max: Int)
   def maxLengths(agentRegime: AgentRegime): List[Int] = (1 to 4).map(maxLen(agentRegime, _)).toList
 
   private def lineMapping(
@@ -78,6 +78,7 @@ object ChangeSubscriptionAddressForm {
       .verifying(s"${agentRegime.msgPrefix}.error.country.required", _.length == 2)
   }
 
+//  TODO: 12792 May need to create sttUKForm using play-conditional-form-mapping on lines 3 and 4
   // To use when ALF returns a UK address that will not pass robotics validation
   def ukForm(agentRegime: AgentRegime): Form[BusinessAddress] = Form(mapping(
     line1Key -> lineMapping(agentRegime, 1),

@@ -74,6 +74,7 @@ case class SubscriptionJourney(
         addressAnswer
       else
         asaDetails.agencyAddress
+//        TODO: 12792 Create mapping and bind helper functions for use here
     (agentRegime, optAddress) match {
       case (_, Some(address)) if address.isUk =>
         ChangeSubscriptionAddressForm.ukForm(agentRegime).bind(
