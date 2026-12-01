@@ -26,7 +26,6 @@ import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.PAYE
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.SA
 
-//TODO: 12792 Will need tests for STT in here, specifically lines 3 and 4
 class ChangeSubscriptionAddressFormSpec
 extends AnyWordSpec
 with Matchers {
@@ -68,6 +67,8 @@ with Matchers {
     validatedForm.errors.map(_.key).distinct.sorted shouldBe expectedErrors.keys.toSeq.sorted
   }
 
+//  TODO: 12792 Unit test checkUkAddressValid and checkNonUkAddressValid
+  //TODO: 12792 Will need tests for STT for those, specifically lines 3 and 4
   "ChangeSubscriptionAddressForm.ukForm" should {
     "bind and unbind a valid UK address" in {
       regimes.foreach { regime =>

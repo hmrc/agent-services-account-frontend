@@ -30,6 +30,13 @@ case class BusinessAddress(
 
   def isUk: Boolean = countryCode == "GB"
 
+  def combinedLine3And4: String =
+    (addressLine3, addressLine4) match
+      case (Some(line3), Some(line4)) => s"$line3 $line4"
+      case (Some(line3), None) => line3
+      case (None, Some(line4)) => line4
+      case (None, None) => ""
+
   def toChangeSubscriptionAddressFormMapping: Map[String, String] = {
     if (isUk)
       Map(

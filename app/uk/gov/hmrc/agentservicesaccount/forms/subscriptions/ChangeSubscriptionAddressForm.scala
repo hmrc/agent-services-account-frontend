@@ -27,7 +27,6 @@ import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.PAYE
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.SA
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.STT
 
-//TODO: 12792 Implement for STT
 object ChangeSubscriptionAddressForm {
 
   val line1Key = "addressLine1"
@@ -83,41 +82,51 @@ object ChangeSubscriptionAddressForm {
       .verifying(s"${agentRegime.msgPrefix}.error.country.required", _.nonEmpty)
       .verifying(s"${agentRegime.msgPrefix}.error.country.required", _.length == 2)
   }
-  
-  private def ukFormMapping(agentRegime: AgentRegime) = mapping(
-    line1Key -> lineMapping(agentRegime, 1),
-    line2Key -> lineMapping(agentRegime, 2),
-    line3Key -> optional(lineMapping(agentRegime, 3)),
-    line4Key -> optional(lineMapping(agentRegime, 4)),
-    postcodeKey -> PostCode.mapping(agentRegime)
-  )(BusinessAddress.ukFormApply)(BusinessAddress.ukFormUnapply)
 
-  private def nonUkFormMapping(agentRegime: AgentRegime) = mapping(
-    line1Key -> lineMapping(agentRegime, 1),
-    line2Key -> lineMapping(agentRegime, 2),
-    line3Key -> lineMapping(agentRegime, 3),
-    countryCodeKey -> countryCodeMapping(agentRegime)
-  )(BusinessAddress.nonUkFormApply)(BusinessAddress.nonUkFormUnapply)
+  private def ukFormMapping(agentRegime: AgentRegime) =
+    mapping(
+      line1Key -> lineMapping(agentRegime, 1),
+      line2Key -> lineMapping(agentRegime, 2),
+      line3Key -> optional(lineMapping(agentRegime, 3)),
+      line4Key -> optional(lineMapping(agentRegime, 4)),
+      postcodeKey -> PostCode.mapping(agentRegime)
+    )(BusinessAddress.ukFormApply)(BusinessAddress.ukFormUnapply)
 
-  private def simpleFormFold(form: Form[BusinessAddress]): Boolean = form.fold(_ => false, _ => true)
-
-  // To use when ALF (or agency details) returns a UK address that will not pass submission validation
-  def checkUkAddressValid(address: BusinessAddress, agentRegime: AgentRegime): Boolean = {
-    //  TODO: 12792 May need to create sttUKForm using play-conditional-form-mapping on lines 3 and 4
-    val form = Form(ukFormMapping(agentRegime)).bind(address.toChangeSubscriptionAddressFormMapping)
-    simpleFormFold(form)
-  }
-
-  // To use when ALF (or agency details) returns a non-UK address that will not pass submission validation
-  def checkNonUkAddressValid(address: BusinessAddress, agentRegime: AgentRegime): Boolean = {
-    val form = Form(nonUkFormMapping(agentRegime)).bind(address.toChangeSubscriptionAddressFormMapping)
-    simpleFormFold(form)
-  }
+  private def nonUkFormMapping(agentRegime: AgentRegime) =
+    mapping(
+      line1Key -> lineMapping(agentRegime, 1),
+      line2Key -> lineMapping(agentRegime, 2),
+      line3Key -> lineMapping(agentRegime, 3),
+      countryCodeKey -> countryCodeMapping(agentRegime)
+    )(BusinessAddress.nonUkFormApply)(BusinessAddress.nonUkFormUnapply)
 
   // To use when the user chooses to edit a UK address from CYA
   def ukForm(agentRegime: AgentRegime): Form[BusinessAddress] = Form(ukFormMapping(agentRegime))
 
   // To use when the user chooses to edit a non-UK address from CYA
   def nonUkForm(agentRegime: AgentRegime): Form[BusinessAddress] = Form(nonUkFormMapping(agentRegime))
+
+  private def simpleFormFold(form: Form[BusinessAddress]): Boolean = form.fold(_ => false, _ => true)
+
+  // To use when ALF (or agency details) returns a UK address that will not pass submission validation
+  def checkUkAddressValid(
+    address: BusinessAddress,
+    agentRegime: AgentRegime
+  ): Boolean = {
+    val sttLine3And4TooLong: BusinessAddress => Boolean =
+      address =>
+        agentRegime == STT && address.combinedLine3And4.length > STT_MAX_LINE_LENGTH
+    val form = Form(ukFormMapping(agentRegime).verifying(!sttLine3And4TooLong(_))).bind(address.toChangeSubscriptionAddressFormMapping)
+    simpleFormFold(form)
+  }
+
+  // To use when ALF (or agency details) returns a non-UK address that will not pass submission validation
+  def checkNonUkAddressValid(
+    address: BusinessAddress,
+    agentRegime: AgentRegime
+  ): Boolean = {
+    val form = Form(nonUkFormMapping(agentRegime)).bind(address.toChangeSubscriptionAddressFormMapping)
+    simpleFormFold(form)
+  }
 
 }
