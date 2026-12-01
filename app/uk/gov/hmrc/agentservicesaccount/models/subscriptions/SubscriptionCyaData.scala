@@ -52,6 +52,17 @@ case class SubscriptionCyaData(
     asaDetailsAgencyAddress
   }
 
+  private def toSttSubscriptionAddress(address: BusinessAddress): SubscriptionAddress = {
+    val asaDetailsAgencyAddress = SubscriptionAddress(
+      line1 = address.addressLine1,
+      line2 = address.addressLine2.getOrElse(""),
+      line3 = Some(address.combinedLine3And4),
+      line4 = None,
+      postCode = address.postalCode.map(PostCode.normalise)
+    )
+    asaDetailsAgencyAddress
+  }
+
   private def toCtSubscriptionRequest(
     countryName: String,
     isWelsh: Boolean
