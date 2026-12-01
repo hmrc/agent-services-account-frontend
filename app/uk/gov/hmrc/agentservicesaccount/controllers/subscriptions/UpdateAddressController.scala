@@ -149,7 +149,6 @@ with RequestAwareLogging {
       case None => Future.successful(Redirect(routes.UpdateAddressController.showPage(agentRegime)))
       case Some(address) =>
         val form =
-//          TODO: 12792 Let ChangeSubscriptionAddressForm handle this
           if (address.isUk) {
             ChangeSubscriptionAddressForm.ukForm(agentRegime).fill(address)
           }
