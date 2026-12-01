@@ -136,6 +136,7 @@ with RequestAwareLogging {
     agentRegime: AgentRegime,
     isInvalid: Boolean
   ): Action[AnyContent] = actions.authActionWithSubscriptionJourney(agentRegime).async { implicit request =>
+//    TODO: 12792 Implement STT exception for isInvalid true flow
     val journey = request.subscriptionJourney
 
     val address =
