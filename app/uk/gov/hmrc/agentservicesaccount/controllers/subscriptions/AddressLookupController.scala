@@ -98,7 +98,11 @@ with RequestAwareLogging {
       addressLine2 = Some(true),
       addressLine3 = Some(true),
       town = Some(false),
-      postcode = None
+      postcode =
+        if (agentRegime.ukOnly)
+          Some(true)
+        else
+          None
     )
 
     val MIN_POSSIBLE_ALF_MAX_LENGTH = 35
