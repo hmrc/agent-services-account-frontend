@@ -39,6 +39,10 @@
         govukInsetText: GovukInsetText
 )
 
+@* TODO: 12792 Add unit tests for change_address *@
+@* TODO: 12792 Add messages for STT *@
+@* TODO: 12792 Do not display address line 4 for STT *@
+
 @(form: Form[BusinessAddress], agentRegime: AgentRegime, isUk: Boolean, isInvalid: Boolean)(implicit msgs: Messages, request: RequestHeader, appConfig: AppConfig)
 
 @agentRegimePrefix = @{
