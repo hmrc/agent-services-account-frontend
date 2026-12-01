@@ -68,7 +68,7 @@ with Matchers {
   }
 
 //  TODO: 12792 Unit test checkUkAddressValid and checkNonUkAddressValid
-  //TODO: 12792 Will need tests for STT for those, specifically lines 3 and 4
+  // TODO: 12792 Will need tests for STT for those, specifically lines 3 and 4
   "ChangeSubscriptionAddressForm.ukForm" should {
     "bind and unbind a valid UK address" in {
       regimes.foreach { regime =>

@@ -16,7 +16,6 @@
 
 package uk.gov.hmrc.agentservicesaccount.models.subscriptions
 
-import play.api.data.Form
 import play.api.libs.json.Json
 import play.api.libs.json.OFormat
 import uk.gov.hmrc.agentservicesaccount.forms.subscriptions.ChangeSubscriptionAddressForm
