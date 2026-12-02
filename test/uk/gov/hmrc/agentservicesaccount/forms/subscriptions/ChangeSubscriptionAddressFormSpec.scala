@@ -97,7 +97,6 @@ with Matchers {
           postcodeKey -> "AA1 1AA"
         )
 
-        //  TODO: 12792 Unit test checkUkAddressValid and checkNonUkAddressValid
         checkUkAddressValid(businessAddressFromParams(validUkParams), regime) shouldBe true
       }
     }
@@ -117,6 +116,8 @@ with Matchers {
             postcodeKey -> s"${regime.msgPrefix}.error.postcode.required"
           )
         )
+
+        checkUkAddressValid(businessAddressFromParams(params), regime) shouldBe false
       }
     }
 
@@ -136,6 +137,8 @@ with Matchers {
           line4Key -> s"${PAYE.msgPrefix}.error.addressLine4.length"
         )
       )
+
+      checkUkAddressValid(businessAddressFromParams(params), PAYE) shouldBe false
     }
 
     "ukForm return non-PAYE length errors for all address lines at the same time, checkUkAddressValid false" in {
@@ -154,6 +157,8 @@ with Matchers {
           line4Key -> s"${SA.msgPrefix}.error.addressLine4.length"
         )
       )
+
+      checkUkAddressValid(businessAddressFromParams(params), SA) shouldBe false
     }
 
     "ukForm return STT length errors for address line 4 > 0, checkUkAddressValid true" in {
@@ -170,6 +175,8 @@ with Matchers {
           line4Key -> s"${STT.msgPrefix}.error.addressLine4.length"
         )
       )
+
+      checkUkAddressValid(businessAddressFromParams(params), STT) shouldBe true
     }
 
     s"ukForm return STT length errors for address line 3 + address line 4 > 40, checkUkAddressValid false" in {
@@ -204,6 +211,8 @@ with Matchers {
           line4Key -> s"${PAYE.msgPrefix}.error.addressLine4.invalid"
         )
       )
+
+      checkUkAddressValid(businessAddressFromParams(params), PAYE) shouldBe false
     }
 
     "ukForm return non-PAYE invalid-character errors for all address lines at the same time, checkUkAddressValid false" in {
@@ -222,6 +231,8 @@ with Matchers {
           line4Key -> s"${SA.msgPrefix}.error.addressLine4.invalid"
         )
       )
+
+      checkUkAddressValid(businessAddressFromParams(params), SA) shouldBe false
     }
 
     "ukForm return postcode format errors for each regime, checkUkAddressValid false" in {
@@ -233,6 +244,8 @@ with Matchers {
             postcodeKey -> s"${regime.msgPrefix}.error.postcode.invalid"
           )
         )
+
+        checkUkAddressValid(businessAddressFromParams(params), regime) shouldBe false
       }
     }
   }
@@ -245,6 +258,8 @@ with Matchers {
         form.bind(validNonUkParams).value shouldBe Some(nonUkBusinessAddress)
 
         form.mapping.unbind(nonUkBusinessAddress) shouldBe validNonUkParams
+
+        checkNonUkAddressValid(businessAddressFromParams(validNonUkParams), regime) shouldBe true
       }
     }
 
@@ -265,6 +280,8 @@ with Matchers {
             countryCodeKey -> s"${regime.msgPrefix}.error.country.required"
           )
         )
+
+        checkNonUkAddressValid(businessAddressFromParams(params), regime) shouldBe false
       }
     }
 
@@ -277,6 +294,8 @@ with Matchers {
             countryCodeKey -> s"${regime.msgPrefix}.error.country.required"
           )
         )
+
+        checkNonUkAddressValid(businessAddressFromParams(params), regime) shouldBe false
       }
     }
   }
