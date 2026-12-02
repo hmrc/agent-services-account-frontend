@@ -33,19 +33,35 @@ with Matchers {
 
   private val regimes = Seq(PAYE, SA, STT)
 
-  private val validUkParams = Map(
-    line1Key -> "25 Any Street",
-    line2Key -> "Any District",
-    line3Key -> "",
-    line4Key -> "",
-    postcodeKey -> "AA1 1AA"
+  private val ukBusinessAddress = BusinessAddress(
+    addressLine1 = "25 Any Street",
+    addressLine2 = Some("Any District"),
+    addressLine3 = None,
+    addressLine4 = None,
+    postalCode = Some("AA1 1AA"),
+    countryCode = "GB"
   )
 
-  private val validNonUkParams = Map(
-    line1Key -> "25 Any Street",
-    line2Key -> "Any District",
-    line3Key -> "Any Region",
-    countryCodeKey -> "FR"
+  private val nonUkBusinessAddress = BusinessAddress(
+    addressLine1 = "25 Any Street",
+    addressLine2 = Some("Any District"),
+    addressLine3 = Some("Any Region"),
+    addressLine4 = None,
+    postalCode = None,
+    countryCode = "FR"
+  )
+
+  private val validUkParams = ukBusinessAddress.toChangeSubscriptionAddressFormMapping
+
+  private val validNonUkParams = nonUkBusinessAddress.toChangeSubscriptionAddressFormMapping
+
+  private def businessAddressFromParams(params: Map[String, String]): BusinessAddress = BusinessAddress(
+    addressLine1 = params.getOrElse(line1Key, ""),
+    addressLine2 = params.get(line2Key),
+    addressLine3 = params.get(line3Key),
+    addressLine4 = params.get(line4Key),
+    postalCode = params.get(postcodeKey),
+    countryCode = params.getOrElse(countryCodeKey, "GB")
   )
 
   private def tooLong(
@@ -68,34 +84,22 @@ with Matchers {
     validatedForm.errors.map(_.key).distinct.sorted shouldBe expectedErrors.keys.toSeq.sorted
   }
 
-//  TODO: 12792 Unit test checkUkAddressValid and checkNonUkAddressValid
   // TODO: 12792 Will need tests for STT for those, specifically lines 3 and 4
   "ChangeSubscriptionAddressForm.ukForm" should {
     "bind and unbind a valid UK address" in {
       regimes.foreach { regime =>
         val form = ukForm(regime)
 
-        form.bind(validUkParams).value shouldBe Some(BusinessAddress(
-          addressLine1 = "25 Any Street",
-          addressLine2 = Some("Any District"),
-          addressLine3 = None,
-          addressLine4 = None,
-          postalCode = Some("AA1 1AA"),
-          countryCode = "GB"
-        ))
+        form.bind(validUkParams).value shouldBe Some(ukBusinessAddress)
 
-        form.mapping.unbind(BusinessAddress(
-          addressLine1 = "25 Any Street",
-          addressLine2 = Some("Any District"),
-          addressLine3 = None,
-          addressLine4 = None,
-          postalCode = Some("AA1 1AA"),
-          countryCode = "GB"
-        )) shouldBe Map(
+        form.mapping.unbind(ukBusinessAddress) shouldBe Map(
           line1Key -> "25 Any Street",
           line2Key -> "Any District",
           postcodeKey -> "AA1 1AA"
         )
+
+        //  TODO: 12792 Unit test checkUkAddressValid and checkNonUkAddressValid
+        checkUkAddressValid(businessAddressFromParams(validUkParams), regime) shouldBe true
       }
     }
 
@@ -128,6 +132,20 @@ with Matchers {
           line1Key -> s"${PAYE.msgPrefix}.error.addressLine1.length",
           line2Key -> s"${PAYE.msgPrefix}.error.addressLine2.length",
           line3Key -> s"${PAYE.msgPrefix}.error.addressLine3.length",
+          line4Key -> s"${PAYE.msgPrefix}.error.addressLine4.length"
+        )
+      )
+    }
+
+    "return STT length errors for address line 4 > 0" in {
+      assertFieldErrors(
+        ukForm(STT).bind(validUkParams ++ Map(
+          line1Key -> "a",
+          line2Key -> "a",
+          line3Key -> "a",
+          line4Key -> "a"
+        )),
+        Map(
           line4Key -> s"${PAYE.msgPrefix}.error.addressLine4.length"
         )
       )
@@ -201,23 +219,9 @@ with Matchers {
       regimes.foreach { regime =>
         val form = nonUkForm(regime)
 
-        form.bind(validNonUkParams).value shouldBe Some(BusinessAddress(
-          addressLine1 = "25 Any Street",
-          addressLine2 = Some("Any District"),
-          addressLine3 = Some("Any Region"),
-          addressLine4 = None,
-          postalCode = None,
-          countryCode = "FR"
-        ))
+        form.bind(validNonUkParams).value shouldBe Some(nonUkBusinessAddress)
 
-        form.mapping.unbind(BusinessAddress(
-          addressLine1 = "25 Any Street",
-          addressLine2 = Some("Any District"),
-          addressLine3 = Some("Any Region"),
-          addressLine4 = None,
-          postalCode = None,
-          countryCode = "FR"
-        )) shouldBe validNonUkParams
+        form.mapping.unbind(nonUkBusinessAddress) shouldBe validNonUkParams
       }
     }
 
