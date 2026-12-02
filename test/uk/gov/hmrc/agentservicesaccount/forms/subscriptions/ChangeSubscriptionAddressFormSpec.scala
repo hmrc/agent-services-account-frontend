@@ -84,9 +84,8 @@ with Matchers {
     validatedForm.errors.map(_.key).distinct.sorted shouldBe expectedErrors.keys.toSeq.sorted
   }
 
-  // TODO: 12792 Will need tests for STT for those, specifically lines 3 and 4
-  "ChangeSubscriptionAddressForm.ukForm" should {
-    "bind and unbind a valid UK address" in {
+  "ChangeSubscriptionAddressForm - uk address" should {
+    "ukForm bind and unbind a valid UK address, checkUkAddressValid true" in {
       regimes.foreach { regime =>
         val form = ukForm(regime)
 
@@ -103,7 +102,7 @@ with Matchers {
       }
     }
 
-    "return required errors for the mandatory UK fields for each regime" in {
+    "ukForm return required errors for the mandatory UK fields for each regime, checkUkAddressValid false" in {
       regimes.foreach { regime =>
         assertFieldErrors(
           ukForm(regime).bind(validUkParams ++ Map(
@@ -120,7 +119,7 @@ with Matchers {
       }
     }
 
-    "return PAYE length errors for all address lines at the same time" in {
+    "ukForm return PAYE length errors for all address lines at the same time, checkUkAddressValid false" in {
       assertFieldErrors(
         ukForm(PAYE).bind(validUkParams ++ Map(
           line1Key -> tooLong(PAYE, 1),
@@ -137,21 +136,7 @@ with Matchers {
       )
     }
 
-    "return STT length errors for address line 4 > 0" in {
-      assertFieldErrors(
-        ukForm(STT).bind(validUkParams ++ Map(
-          line1Key -> "a",
-          line2Key -> "a",
-          line3Key -> "a",
-          line4Key -> "a"
-        )),
-        Map(
-          line4Key -> s"${PAYE.msgPrefix}.error.addressLine4.length"
-        )
-      )
-    }
-
-    "return non-PAYE length errors for all address lines at the same time" in {
+    "ukForm return non-PAYE length errors for all address lines at the same time, checkUkAddressValid false" in {
       assertFieldErrors(
         ukForm(SA).bind(validUkParams ++ Map(
           line1Key -> tooLong(SA, 1),
@@ -168,7 +153,37 @@ with Matchers {
       )
     }
 
-    "return PAYE invalid-character errors for all address lines at the same time" in {
+    "ukForm return STT length errors for address line 4 > 0, checkUkAddressValid true" in {
+//      TODO: 12792 Implement
+      assertFieldErrors(
+        ukForm(STT).bind(validUkParams ++ Map(
+          line1Key -> "a",
+          line2Key -> "a",
+          line3Key -> "a",
+          line4Key -> "a"
+        )),
+        Map(
+          line4Key -> s"${STT.msgPrefix}.error.addressLine4.length"
+        )
+      )
+    }
+
+    s"ukForm return STT length errors for address line 3 + address line 4 > 40, checkUkAddressValid false" in {
+//      TODO: 12792 Implement
+      assertFieldErrors(
+        ukForm(STT).bind(validUkParams ++ Map(
+          line1Key -> "a",
+          line2Key -> "a",
+          line3Key -> "a",
+          line4Key -> "a"
+        )),
+        Map(
+          line4Key -> s"${STT.msgPrefix}.error.addressLine4.length"
+        )
+      )
+    }
+
+    "ukForm return PAYE invalid-character errors for all address lines at the same time, checkUkAddressValid false" in {
       assertFieldErrors(
         ukForm(PAYE).bind(validUkParams ++ Map(
           line1Key -> "Bad&Line",
@@ -185,7 +200,7 @@ with Matchers {
       )
     }
 
-    "return non-PAYE invalid-character errors for all address lines at the same time" in {
+    "ukForm return non-PAYE invalid-character errors for all address lines at the same time, checkUkAddressValid false" in {
       assertFieldErrors(
         ukForm(SA).bind(validUkParams ++ Map(
           line1Key -> "Bad!Line",
@@ -202,7 +217,7 @@ with Matchers {
       )
     }
 
-    "return postcode format errors for each regime" in {
+    "ukForm return postcode format errors for each regime, checkUkAddressValid false" in {
       regimes.foreach { regime =>
         assertFieldErrors(
           ukForm(regime).bind(validUkParams + (postcodeKey -> "INVALID")),
@@ -214,8 +229,8 @@ with Matchers {
     }
   }
 
-  "ChangeSubscriptionAddressForm.nonUkForm" should {
-    "bind and unbind a valid non-UK address" in {
+  "ChangeSubscriptionAddressForm - non-uk address" should {
+    "nonUkForm bind and unbind a valid non-UK address, checkUkAddressValid true" in {
       regimes.foreach { regime =>
         val form = nonUkForm(regime)
 
@@ -225,7 +240,7 @@ with Matchers {
       }
     }
 
-    "return required errors for the mandatory non-UK fields for each regime" in {
+    "nonUkForm return required errors for the mandatory non-UK fields for each regime, checkUkAddressValid false" in {
       regimes.foreach { regime =>
         assertFieldErrors(
           nonUkForm(regime).bind(validNonUkParams ++ Map(
@@ -244,7 +259,7 @@ with Matchers {
       }
     }
 
-    "return country code length errors for each regime" in {
+    "nonUkForm return country code length errors for each regime, checkUkAddressValid false" in {
       regimes.foreach { regime =>
         assertFieldErrors(
           nonUkForm(regime).bind(validNonUkParams + (countryCodeKey -> "FRA")),
