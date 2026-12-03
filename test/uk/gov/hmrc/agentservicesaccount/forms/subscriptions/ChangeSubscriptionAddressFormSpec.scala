@@ -172,7 +172,7 @@ with Matchers {
       assertFieldErrors(
         ukForm(STT).bind(params),
         Map(
-          line4Key -> "error.unknown"
+          line4Key -> "asa.agent-regime.stt.error.addressLine4.length"
         )
       )
 
@@ -189,7 +189,7 @@ with Matchers {
       assertFieldErrors(
         ukForm(STT).bind(params),
         Map(
-          line4Key -> "error.unknown"
+          line4Key -> "asa.agent-regime.stt.error.addressLine4.length"
         )
       )
 
