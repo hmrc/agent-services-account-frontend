@@ -176,7 +176,6 @@ with Matchers {
         )
       )
 
-//      TODO: 12792 Fix this in ChangeSubscriptionAddressForm
       checkUkAddressValid(businessAddressFromParams(params), STT) shouldBe true
     }
 
