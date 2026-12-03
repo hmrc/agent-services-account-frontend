@@ -29,7 +29,6 @@ import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.STT
 import uk.gov.hmrc.agentservicesaccount.views.ViewBaseSpec
 import uk.gov.hmrc.agentservicesaccount.views.html.pages.subscriptions.change_address
 
-//TODO: 12792 Implement/fix tests here
 class ChangeAddressSpec
 extends ViewBaseSpec {
 
