@@ -84,11 +84,17 @@ object ChangeSubscriptionAddressForm {
   }
 
   private def ukFormMapping(agentRegime: AgentRegime) =
+    //  TODO: 12792 Implement for STT - no address line 4 when via form but not check address valid
+    val line4Mapping =
+      agentRegime match {
+        case STT => optional(trimmedText.verifying(_.isEmpty))
+        case _ => optional(lineMapping(agentRegime, 4))
+      }
     mapping(
       line1Key -> lineMapping(agentRegime, 1),
       line2Key -> lineMapping(agentRegime, 2),
       line3Key -> optional(lineMapping(agentRegime, 3)),
-      line4Key -> optional(lineMapping(agentRegime, 4)),
+      line4Key -> line4Mapping,
       postcodeKey -> PostCode.mapping(agentRegime)
     )(BusinessAddress.ukFormApply)(BusinessAddress.ukFormUnapply)
 

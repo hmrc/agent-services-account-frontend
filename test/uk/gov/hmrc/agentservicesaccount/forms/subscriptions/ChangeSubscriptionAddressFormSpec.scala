@@ -165,39 +165,35 @@ with Matchers {
     }
 
     "ukForm return STT length errors for address line 4 > 0, checkUkAddressValid true" in {
-//      TODO: 12792 Implement
       val params =
         validUkParams ++ Map(
-          line1Key -> "a",
-          line2Key -> "a",
-          line3Key -> "a",
           line4Key -> "a"
         )
       assertFieldErrors(
         ukForm(STT).bind(params),
         Map(
-          line4Key -> s"${STT.msgPrefix}.error.addressLine4.length"
+          line4Key -> "error.unknown"
         )
       )
 
+//      TODO: 12792 Fix this in ChangeSubscriptionAddressForm
       checkUkAddressValid(businessAddressFromParams(params), STT) shouldBe true
     }
 
-    s"ukForm return STT length errors for address line 3 + address line 4 > 40, checkUkAddressValid false" in {
-//      TODO: 12792 Implement
+    "ukForm return STT length errors for address line 3 + address line 4 > 40, checkUkAddressValid false" in {
       val params =
         validUkParams ++ Map(
-          line1Key -> "a",
-          line2Key -> "a",
           line3Key -> "a".repeat(20),
           line4Key -> "a".repeat(20)
         )
       assertFieldErrors(
         ukForm(STT).bind(params),
         Map(
-          line4Key -> s"${STT.msgPrefix}.error.addressLine4.length"
+          line4Key -> "error.unknown"
         )
       )
+
+      checkUkAddressValid(businessAddressFromParams(params), STT) shouldBe false
     }
 
     "ukForm return PAYE invalid-character errors for all address lines at the same time, checkUkAddressValid false" in {

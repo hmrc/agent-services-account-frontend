@@ -135,6 +135,7 @@ extends ViewBaseSpec {
       }
 
       "display the correct page title - isInvalid true" in {
+//        TODO: 12792 Implement/Fix
         val isInvalidDoc: Document = render(
           ukAddressForm,
           isUk = true,
@@ -144,6 +145,7 @@ extends ViewBaseSpec {
       }
 
       "display the correct inputs for UK addresses" in {
+//        TODO: 12792 Implement/Fix
         val radios = doc.select(".govuk-radios__item")
         radios.size() mustBe 2
 //        radios.get(0).text() mustBe asaDetailsAgencyAddress + " " + messages(s"$agentRegimePrefix.change-address.use-asa.true.hint")
@@ -154,6 +156,7 @@ extends ViewBaseSpec {
       }
 
       "display the correct inputs for non-UK addresses" in {
+//        TODO: 12792 Implement/Fix
         val nonUkDoc = render(
           nonUkAddressForm,
           isUk = false,
@@ -169,6 +172,7 @@ extends ViewBaseSpec {
       }
 
       "display the correct inputs for UK addresses - STT" in {
+//        TODO: 12792 Implement/Fix
         val sttUkAddressForm: Form[BusinessAddress] = ChangeSubscriptionAddressForm.ukForm(STT)
         val sttDoc: Document = render(
           sttUkAddressForm,
@@ -201,6 +205,7 @@ extends ViewBaseSpec {
         doc.title() mustBe s"Error: $title - Agent services account - GOV.UK"
       }
 
+//      TODO: 12792 Implement/Fix
       "display correct error summary link" in {
         val errorLink: Element = doc.select(".govuk-error-summary__list a").first()
         errorLink.text() mustBe messages(s"$agentRegimePrefix.change-address.error.postcode.required")
@@ -211,6 +216,7 @@ extends ViewBaseSpec {
         doc.select(".govuk-form-group--error").size() mustBe 1
       }
 
+//      TODO: 12792 Implement/Fix
       "display error message on form" in {
         doc.select(".govuk-error-message").text() mustBe s"Error: ${messages(s"$agentRegimePrefix.change-address.error.postcode.required")}"
       }
@@ -232,6 +238,7 @@ extends ViewBaseSpec {
         doc.title() mustBe s"Error: $title - Agent services account - GOV.UK"
       }
 
+//      TODO: 12792 Implement/Fix
       "display correct error summary link" in {
         val errorLink: Element = doc.select(".govuk-error-summary__list a").first()
         errorLink.text() mustBe messages(s"$agentRegimePrefix.change-address.error.country.required")
@@ -242,6 +249,7 @@ extends ViewBaseSpec {
         doc.select(".govuk-form-group--error").size() mustBe 1
       }
 
+//      TODO: 12792 Implement/Fix
       "display error message on form" in {
         doc.select(".govuk-error-message").text() mustBe s"Error: ${messages(s"$agentRegimePrefix.change-address.error.country.required")}"
       }
