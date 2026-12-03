@@ -68,6 +68,7 @@ object ChangeSubscriptionAddressForm {
 
   def maxLineLengths(agentRegime: AgentRegime): List[Int] = (1 to 4).map(maxLen(agentRegime, _)).toList
 
+//  TODO: 12792 Add change-address in front of .error
   private def lineMapping(
     agentRegime: AgentRegime,
     row: Int,

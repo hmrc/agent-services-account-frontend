@@ -31,6 +31,7 @@ object PostCode {
     * @return
     *   a valid postcode
     */
+//  TODO: 12792 Add change-address in front of .error, move mapping into ChangeSubscriptionAddressForm
   def mapping(agentRegime: AgentRegime): Mapping[String] =
     val postCodeKey = s"${agentRegime.msgPrefix}.error.postcode"
     trimmedText
