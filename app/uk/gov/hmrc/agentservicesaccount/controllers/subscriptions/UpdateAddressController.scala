@@ -136,7 +136,6 @@ with RequestAwareLogging {
     agentRegime: AgentRegime,
     isInvalid: Boolean
   ): Action[AnyContent] = actions.authActionWithSubscriptionJourney(agentRegime).async { implicit request =>
-//    TODO: 12792 Map STT lines 3 and 4 to line 3
     val journey = request.subscriptionJourney
 
     val address =
@@ -145,6 +144,7 @@ with RequestAwareLogging {
         case Some(false) => journey.asaDetails.agencyAddress
         case _ => None
       }
+    //    TODO: 12792 Map STT lines 3 and 4 to line 3
 
     address match {
       case None => Future.successful(Redirect(routes.UpdateAddressController.showPage(agentRegime)))
