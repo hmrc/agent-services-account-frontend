@@ -135,13 +135,12 @@ extends ViewBaseSpec {
       }
 
       "display the correct page title - isInvalid true" in {
-//        TODO: 12792 Implement/Fix
         val isInvalidDoc: Document = render(
           ukAddressForm,
           isUk = true,
           isInvalid = true
         )
-        isInvalidDoc.title() mustBe s"$title - Agent services account - GOV.UK"
+        isInvalidDoc.title() mustBe s"${messages(s"$agentRegimePrefix.change-address.title.invalid")} - Agent services account - GOV.UK"
       }
 
       "display the correct inputs for UK addresses" in {
@@ -205,10 +204,9 @@ extends ViewBaseSpec {
         doc.title() mustBe s"Error: $title - Agent services account - GOV.UK"
       }
 
-//      TODO: 12792 Implement/Fix
       "display correct error summary link" in {
         val errorLink: Element = doc.select(".govuk-error-summary__list a").first()
-        errorLink.text() mustBe messages(s"$agentRegimePrefix.change-address.error.postcode.required")
+        errorLink.text() mustBe messages(s"$agentRegimePrefix.error.postcode.required")
         errorLink.attr("href") mustBe s"#$postcodeKey"
       }
 
@@ -216,9 +214,8 @@ extends ViewBaseSpec {
         doc.select(".govuk-form-group--error").size() mustBe 1
       }
 
-//      TODO: 12792 Implement/Fix
       "display error message on form" in {
-        doc.select(".govuk-error-message").text() mustBe s"Error: ${messages(s"$agentRegimePrefix.change-address.error.postcode.required")}"
+        doc.select(".govuk-error-message").text() mustBe s"Error: ${messages(s"$agentRegimePrefix.error.postcode.required")}"
       }
     }
 
@@ -238,10 +235,9 @@ extends ViewBaseSpec {
         doc.title() mustBe s"Error: $title - Agent services account - GOV.UK"
       }
 
-//      TODO: 12792 Implement/Fix
       "display correct error summary link" in {
         val errorLink: Element = doc.select(".govuk-error-summary__list a").first()
-        errorLink.text() mustBe messages(s"$agentRegimePrefix.change-address.error.country.required")
+        errorLink.text() mustBe messages(s"$agentRegimePrefix.error.country.required")
         errorLink.attr("href") mustBe s"#$countryCodeKey"
       }
 
@@ -249,9 +245,8 @@ extends ViewBaseSpec {
         doc.select(".govuk-form-group--error").size() mustBe 1
       }
 
-//      TODO: 12792 Implement/Fix
       "display error message on form" in {
-        doc.select(".govuk-error-message").text() mustBe s"Error: ${messages(s"$agentRegimePrefix.change-address.error.country.required")}"
+        doc.select(".govuk-error-message").text() mustBe s"Error: ${messages(s"$agentRegimePrefix.error.country.required")}"
       }
     }
 
