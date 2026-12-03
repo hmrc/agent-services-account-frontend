@@ -173,6 +173,7 @@ with RequestAwareLogging {
   ): Action[AnyContent] = actions.authActionWithSubscriptionJourney(agentRegime).async { implicit request =>
     val journey = request.subscriptionJourney
 
+//    TODO: 12792 Map to isUk as that is all we are using address for here
     val address =
       journey.useCustomAddress match {
         case Some(true) => journey.addressAnswer
