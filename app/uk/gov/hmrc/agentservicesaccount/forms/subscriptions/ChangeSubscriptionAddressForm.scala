@@ -76,7 +76,14 @@ object ChangeSubscriptionAddressForm {
   ) = {
     trimmedText
       .verifying(s"${agentRegime.msgPrefix}.error.addressLine$row.required", _.nonEmpty)
-      .verifying(s"${agentRegime.msgPrefix}.error.addressLine$row.length", _.length <= maxLen(agentRegime, row, viaCheckAddressValid))
+      .verifying(
+        s"${agentRegime.msgPrefix}.error.addressLine$row.length",
+        _.length <= maxLen(
+          agentRegime,
+          row,
+          viaCheckAddressValid
+        )
+      )
       .verifying(s"${agentRegime.msgPrefix}.error.addressLine$row.invalid", _.matches(lineRegex(agentRegime)))
   }
 
@@ -86,12 +93,19 @@ object ChangeSubscriptionAddressForm {
       .verifying(s"${agentRegime.msgPrefix}.error.country.required", _.length == 2)
   }
 
-  private def ukFormMapping(agentRegime: AgentRegime, viaCheckAddressValid: Boolean = false) =
+  private def ukFormMapping(
+    agentRegime: AgentRegime,
+    viaCheckAddressValid: Boolean = false
+  ) =
     mapping(
       line1Key -> lineMapping(agentRegime, 1),
       line2Key -> lineMapping(agentRegime, 2),
       line3Key -> optional(lineMapping(agentRegime, 3)),
-      line4Key -> optional(lineMapping(agentRegime, 4, viaCheckAddressValid)),
+      line4Key -> optional(lineMapping(
+        agentRegime,
+        4,
+        viaCheckAddressValid
+      )),
       postcodeKey -> PostCode.mapping(agentRegime)
     )(BusinessAddress.ukFormApply)(BusinessAddress.ukFormUnapply)
 

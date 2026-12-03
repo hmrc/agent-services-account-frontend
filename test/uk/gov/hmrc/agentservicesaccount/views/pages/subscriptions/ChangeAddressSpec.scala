@@ -22,8 +22,7 @@ import org.jsoup.nodes.Element
 import org.scalatest.matchers.must.Matchers.*
 import play.api.data.Form
 import uk.gov.hmrc.agentservicesaccount.forms.subscriptions.ChangeSubscriptionAddressForm
-import uk.gov.hmrc.agentservicesaccount.forms.subscriptions.ChangeSubscriptionAddressForm.countryCodeKey
-import uk.gov.hmrc.agentservicesaccount.forms.subscriptions.ChangeSubscriptionAddressForm.postcodeKey
+import uk.gov.hmrc.agentservicesaccount.forms.subscriptions.ChangeSubscriptionAddressForm.{countryCodeKey, line1Key, postcodeKey}
 import uk.gov.hmrc.agentservicesaccount.models.BusinessAddress
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.CT
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.STT
@@ -145,12 +144,12 @@ extends ViewBaseSpec {
 
       "display the correct inputs for UK addresses" in {
 //        TODO: 12792 Implement/Fix
-        val radios = doc.select(".govuk-radios__item")
-        radios.size() mustBe 2
-//        radios.get(0).text() mustBe asaDetailsAgencyAddress + " " + messages(s"$agentRegimePrefix.change-address.use-asa.true.hint")
-//        radios.get(0).select("input").attr("name") mustBe addressUseAsaDataKey
-//        radios.get(1).text() mustBe messages(s"$agentRegimePrefix.change-address.use-asa.false")
-//        radios.get(1).select("input").attr("name") mustBe addressUseAsaDataKey
+        val pageFormGroups = doc.select(".govuk-form-group")
+        pageFormGroups.size() mustBe 5
+        val addressLine1 = pageFormGroups.get(0)
+        addressLine1.hasClass(".govuk-character-count") mustBe true
+        addressLine1.getElementsByClass(".govuk-label").first().text() mustBe messages(s"$agentRegimePrefix.change-address.line1.label")
+        addressLine1.select("textbox").attr("name") mustBe line1Key
         true mustBe false
       }
 
@@ -161,12 +160,7 @@ extends ViewBaseSpec {
           isUk = false,
           isInvalid = false
         )
-        val radios = nonUkDoc.select(".govuk-radios__item")
-        radios.size() mustBe 2
-//        radios.get(0).text() mustBe asaDetailsAgencyAddress + " " + messages(s"$agentRegimePrefix.change-address.use-asa.true.hint")
-//        radios.get(0).select("input").attr("name") mustBe addressUseAsaDataKey
-//        radios.get(1).text() mustBe messages(s"$agentRegimePrefix.change-address.use-asa.false")
-//        radios.get(1).select("input").attr("name") mustBe addressUseAsaDataKey
+        val pageFormGroups = nonUkDoc.select(".govuk-form-group")
         true mustBe false
       }
 
@@ -178,12 +172,7 @@ extends ViewBaseSpec {
           isUk = true,
           isInvalid = false
         )
-        val radios = sttDoc.select(".govuk-radios__item")
-        radios.size() mustBe 2
-//        radios.get(0).text() mustBe asaDetailsAgencyAddress + " " + messages(s"$agentRegimePrefix.change-address.use-asa.true.hint")
-//        radios.get(0).select("input").attr("name") mustBe addressUseAsaDataKey
-//        radios.get(1).text() mustBe messages(s"$agentRegimePrefix.change-address.use-asa.false")
-//        radios.get(1).select("input").attr("name") mustBe addressUseAsaDataKey
+        val pageFormGroups = sttDoc.select(".govuk-form-group")
         true mustBe false
       }
     }
