@@ -364,7 +364,6 @@ asa.agent-regime.paye.change-address.line3.label=Cyfeiriad – llinell 3
 asa.agent-regime.paye.change-address.line3.label.optional=Cyfeiriad – llinell 3 (dewisol)
 asa.agent-regime.paye.change-address.line4.label.optional=Cyfeiriad – llinell 4 (dewisol)
 asa.agent-regime.paye.change-address.postcode.label=Cod post
-asa.agent-regime.paye.change-address.country.label=Gwlad
 asa.agent-regime.paye.error.addressLine1.required=Nodwch gyfeiriad – llinell 1
 asa.agent-regime.paye.error.addressLine1.length=Mae angen i linell 1 y cyfeiriad fod yn 35 o gymeriadau neu lai
 asa.agent-regime.paye.error.addressLine1.invalid=Nodwch gyfeiriad – llinell 1, sy’n cynnwys llythrennau, rhifau, bylchau a’r cymeriadau canlynol yn unig . , ( ) ! @ -
@@ -379,7 +378,6 @@ asa.agent-regime.paye.error.addressLine4.length=Mae angen i linell 4 y cyfeiriad
 asa.agent-regime.paye.error.addressLine4.invalid=Nodwch gyfeiriad – llinell 4, sy’n cynnwys llythrennau, rhifau, bylchau a’r cymeriadau canlynol yn unig . , ( ) ! @ -
 asa.agent-regime.paye.error.postcode.required=Nodwch god post
 asa.agent-regime.paye.error.postcode.invalid=Nodwch god post yn y fformat cywir
-asa.agent-regime.paye.error.country.required=Dewis gwlad
 
 asa.agent-regime.paye.check-your-answers.h1=Gwiriwch eich atebion
 asa.agent-regime.paye.check-your-answers.contact-name=Enw cyswllt
@@ -531,6 +529,26 @@ asa.agent-regime.stt.alf.edit.title=Nodwch y cyfeiriad - Cyfrif gwasanaethau asi
 asa.agent-regime.stt.alf.edit.heading=Nodwch y cyfeiriad
 asa.agent-regime.stt.alf.edit.townLabel=Cyfeiriad – llinell 4
 asa.agent-regime.stt.alf.confirm.title=Adolygu a chadarnhau - Cyfrif gwasanaethau asiant - GOV.UK
+
+asa.agent-regime.stt.change-address.title=Newid eich cyfeiriad
+asa.agent-regime.stt.change-address.title.invalid=Newid y llinellau cyfeiriad sy’n rhy hir
+asa.agent-regime.stt.change-address.inset.invalid=Dim ond nifer cyfyngedig o gymeriadau ar gyfer pob llinell cyfeiriad y gall ein system dderbyn.
+asa.agent-regime.stt.change-address.line1.label=Cyfeiriad – llinell 1
+asa.agent-regime.stt.change-address.line2.label=Cyfeiriad – llinell 2
+asa.agent-regime.stt.change-address.line3.label=Cyfeiriad – llinell 3
+asa.agent-regime.stt.change-address.line3.label.optional=Cyfeiriad – llinell 3 (dewisol)
+asa.agent-regime.stt.change-address.postcode.label=Cod post
+asa.agent-regime.stt.error.addressLine1.required=Nodwch gyfeiriad – llinell 1
+asa.agent-regime.stt.error.addressLine1.length=Mae angen i linell 1 y cyfeiriad fod yn 60 o gymeriadau neu lai
+asa.agent-regime.stt.error.addressLine1.invalid=Nodwch gyfeiriad – llinell 1, sy’n cynnwys llythrennau, rhifau, bylchau a’r cymeriadau canlynol yn unig . , ( ) & - ‘ /
+asa.agent-regime.stt.error.addressLine2.required=Nodwch gyfeiriad – llinell 2
+asa.agent-regime.stt.error.addressLine2.length=Mae angen i linell 2 y cyfeiriad fod yn 40 o gymeriadau neu lai
+asa.agent-regime.stt.error.addressLine2.invalid=Nodwch gyfeiriad – llinell 2, sy’n cynnwys llythrennau, rhifau, bylchau a’r cymeriadau canlynol yn unig . , ( ) & - ‘ /
+asa.agent-regime.stt.error.addressLine3.required=Nodwch gyfeiriad – llinell 3
+asa.agent-regime.stt.error.addressLine3.length=Mae angen i linell 3 y cyfeiriad fod yn 40 o gymeriadau neu lai
+asa.agent-regime.stt.error.addressLine3.invalid=Nodwch gyfeiriad – llinell 3, sy’n cynnwys llythrennau, rhifau, bylchau a’r cymeriadau canlynol yn unig . , ( ) & - ‘ /
+asa.agent-regime.stt.error.postcode.required=Nodwch god post
+asa.agent-regime.stt.error.postcode.invalid=Nodwch god post yn y fformat cywir
 
 # Custom UR banner
 banner.heading=Helpwch i wella CThEF

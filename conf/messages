@@ -364,7 +364,6 @@ asa.agent-regime.paye.change-address.line3.label=Address line 3
 asa.agent-regime.paye.change-address.line3.label.optional=Address line 3 (optional)
 asa.agent-regime.paye.change-address.line4.label.optional=Address line 4 (optional)
 asa.agent-regime.paye.change-address.postcode.label=Postcode
-asa.agent-regime.paye.change-address.country.label=Country
 asa.agent-regime.paye.error.addressLine1.required=Enter address line 1
 asa.agent-regime.paye.error.addressLine1.length=Address line 1 must be 35 characters or less
 asa.agent-regime.paye.error.addressLine1.invalid=Enter an address line 1 that only contains letters, numbers, spaces and the characters . , ( ) ! @ -
@@ -379,7 +378,6 @@ asa.agent-regime.paye.error.addressLine4.length=Address line 4 must be 35 charac
 asa.agent-regime.paye.error.addressLine4.invalid=Enter an address line 4 that only contains letters, numbers, spaces and the characters . , ( ) ! @ -
 asa.agent-regime.paye.error.postcode.required=Enter a postcode
 asa.agent-regime.paye.error.postcode.invalid=Enter a postcode in the correct format
-asa.agent-regime.paye.error.country.required=Select a country
 
 asa.agent-regime.paye.check-your-answers.h1=Check your answers
 asa.agent-regime.paye.check-your-answers.contact-name=Contact name
@@ -531,6 +529,26 @@ asa.agent-regime.stt.alf.edit.title=Enter the address - Agent services account -
 asa.agent-regime.stt.alf.edit.heading=Enter the address
 asa.agent-regime.stt.alf.edit.townLabel=Address line 4
 asa.agent-regime.stt.alf.confirm.title=Review and confirm - Agent services account - GOV.UK
+
+asa.agent-regime.stt.change-address.title=Change your address
+asa.agent-regime.stt.change-address.title.invalid=Change the address lines that are too long
+asa.agent-regime.stt.change-address.inset.invalid=Our system can only accept a limited amount of characters in each address line.
+asa.agent-regime.stt.change-address.line1.label=Address line 1
+asa.agent-regime.stt.change-address.line2.label=Address line 2
+asa.agent-regime.stt.change-address.line3.label=Address line 3
+asa.agent-regime.stt.change-address.line3.label.optional=Address line 3 (optional)
+asa.agent-regime.stt.change-address.postcode.label=Postcode
+asa.agent-regime.stt.error.addressLine1.required=Enter address line 1
+asa.agent-regime.stt.error.addressLine1.length=Address line 1 must be 60 characters or less
+asa.agent-regime.stt.error.addressLine1.invalid=Enter an address line 1 that only contains letters, numbers, spaces and the characters . , ( ) & - ‘ /
+asa.agent-regime.stt.error.addressLine2.required=Enter address line 2
+asa.agent-regime.stt.error.addressLine2.length=Address line 2 must be 40 characters or less
+asa.agent-regime.stt.error.addressLine2.invalid=Enter an address line 2 that only contains letters, numbers, spaces and the characters . , ( ) & - ‘ /
+asa.agent-regime.stt.error.addressLine3.required=Enter address line 3
+asa.agent-regime.stt.error.addressLine3.length=Address line 3 must be 40 characters or less
+asa.agent-regime.stt.error.addressLine3.invalid=Enter an address line 3 that only contains letters, numbers, spaces and the characters . , ( ) & - ‘ /
+asa.agent-regime.stt.error.postcode.required=Enter a postcode
+asa.agent-regime.stt.error.postcode.invalid=Enter a postcode in the correct format
 
 # Custom UR banner
 banner.heading=Help improve HMRC services
