@@ -59,7 +59,6 @@ extends ComponentBaseISpec {
     countryCode = "GB"
   )
 
-  //    TODO: 12792 Implement STT exception for isInvalid true flow
   private val invalidAddress = BusinessAddress(
     addressLine1 = "123456789012345678901234567890", // 30 characters, which is too long for CT/SA
     addressLine2 = Some("123456789012345678901234567890"),
