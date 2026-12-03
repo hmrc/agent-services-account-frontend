@@ -103,11 +103,12 @@ with Matchers {
 
     "ukForm return required errors for the mandatory UK fields for each regime, checkUkAddressValid false" in {
       regimes.foreach { regime =>
-        val params = validUkParams ++ Map(
-          line1Key -> "",
-          line2Key -> "",
-          postcodeKey -> ""
-        )
+        val params =
+          validUkParams ++ Map(
+            line1Key -> "",
+            line2Key -> "",
+            postcodeKey -> ""
+          )
         assertFieldErrors(
           ukForm(regime).bind(params),
           Map(
@@ -122,12 +123,13 @@ with Matchers {
     }
 
     "ukForm return PAYE length errors for all address lines at the same time, checkUkAddressValid false" in {
-      val params = validUkParams ++ Map(
-        line1Key -> tooLong(PAYE, 1),
-        line2Key -> tooLong(PAYE, 2),
-        line3Key -> tooLong(PAYE, 3),
-        line4Key -> tooLong(PAYE, 4)
-      )
+      val params =
+        validUkParams ++ Map(
+          line1Key -> tooLong(PAYE, 1),
+          line2Key -> tooLong(PAYE, 2),
+          line3Key -> tooLong(PAYE, 3),
+          line4Key -> tooLong(PAYE, 4)
+        )
       assertFieldErrors(
         ukForm(PAYE).bind(params),
         Map(
@@ -142,12 +144,13 @@ with Matchers {
     }
 
     "ukForm return non-PAYE length errors for all address lines at the same time, checkUkAddressValid false" in {
-      val params = validUkParams ++ Map(
-        line1Key -> tooLong(SA, 1),
-        line2Key -> tooLong(SA, 2),
-        line3Key -> tooLong(SA, 3),
-        line4Key -> tooLong(SA, 4)
-      )
+      val params =
+        validUkParams ++ Map(
+          line1Key -> tooLong(SA, 1),
+          line2Key -> tooLong(SA, 2),
+          line3Key -> tooLong(SA, 3),
+          line4Key -> tooLong(SA, 4)
+        )
       assertFieldErrors(
         ukForm(SA).bind(params),
         Map(
@@ -163,12 +166,13 @@ with Matchers {
 
     "ukForm return STT length errors for address line 4 > 0, checkUkAddressValid true" in {
 //      TODO: 12792 Implement
-      val params = validUkParams ++ Map(
-        line1Key -> "a",
-        line2Key -> "a",
-        line3Key -> "a",
-        line4Key -> "a"
-      )
+      val params =
+        validUkParams ++ Map(
+          line1Key -> "a",
+          line2Key -> "a",
+          line3Key -> "a",
+          line4Key -> "a"
+        )
       assertFieldErrors(
         ukForm(STT).bind(params),
         Map(
@@ -181,12 +185,13 @@ with Matchers {
 
     s"ukForm return STT length errors for address line 3 + address line 4 > 40, checkUkAddressValid false" in {
 //      TODO: 12792 Implement
-      val params = validUkParams ++ Map(
-        line1Key -> "a",
-        line2Key -> "a",
-        line3Key -> "a".repeat(20),
-        line4Key -> "a".repeat(20)
-      )
+      val params =
+        validUkParams ++ Map(
+          line1Key -> "a",
+          line2Key -> "a",
+          line3Key -> "a".repeat(20),
+          line4Key -> "a".repeat(20)
+        )
       assertFieldErrors(
         ukForm(STT).bind(params),
         Map(
@@ -196,12 +201,13 @@ with Matchers {
     }
 
     "ukForm return PAYE invalid-character errors for all address lines at the same time, checkUkAddressValid false" in {
-      val params = validUkParams ++ Map(
-        line1Key -> "Bad&Line",
-        line2Key -> "Bad&Line",
-        line3Key -> "Bad&Line",
-        line4Key -> "Bad&Line"
-      )
+      val params =
+        validUkParams ++ Map(
+          line1Key -> "Bad&Line",
+          line2Key -> "Bad&Line",
+          line3Key -> "Bad&Line",
+          line4Key -> "Bad&Line"
+        )
       assertFieldErrors(
         ukForm(PAYE).bind(params),
         Map(
@@ -216,12 +222,13 @@ with Matchers {
     }
 
     "ukForm return non-PAYE invalid-character errors for all address lines at the same time, checkUkAddressValid false" in {
-      val params = validUkParams ++ Map(
-        line1Key -> "Bad!Line",
-        line2Key -> "Bad!Line",
-        line3Key -> "Bad!Line",
-        line4Key -> "Bad!Line"
-      )
+      val params =
+        validUkParams ++ Map(
+          line1Key -> "Bad!Line",
+          line2Key -> "Bad!Line",
+          line3Key -> "Bad!Line",
+          line4Key -> "Bad!Line"
+        )
       assertFieldErrors(
         ukForm(SA).bind(params),
         Map(
@@ -265,12 +272,13 @@ with Matchers {
 
     "nonUkForm return required errors for the mandatory non-UK fields for each regime, checkUkAddressValid false" in {
       regimes.foreach { regime =>
-        val params = validNonUkParams ++ Map(
-          line1Key -> "",
-          line2Key -> "",
-          line3Key -> "",
-          countryCodeKey -> ""
-        )
+        val params =
+          validNonUkParams ++ Map(
+            line1Key -> "",
+            line2Key -> "",
+            line3Key -> "",
+            countryCodeKey -> ""
+          )
         assertFieldErrors(
           nonUkForm(regime).bind(params),
           Map(

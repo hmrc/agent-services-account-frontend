@@ -17,11 +17,13 @@
 package uk.gov.hmrc.agentservicesaccount.views.pages.subscriptions
 
 import org.jsoup.Jsoup
-import org.jsoup.nodes.{Document, Element}
+import org.jsoup.nodes.Document
+import org.jsoup.nodes.Element
 import org.scalatest.matchers.must.Matchers.*
 import play.api.data.Form
 import uk.gov.hmrc.agentservicesaccount.forms.subscriptions.ChangeSubscriptionAddressForm
-import uk.gov.hmrc.agentservicesaccount.forms.subscriptions.ChangeSubscriptionAddressForm.{countryCodeKey, postcodeKey}
+import uk.gov.hmrc.agentservicesaccount.forms.subscriptions.ChangeSubscriptionAddressForm.countryCodeKey
+import uk.gov.hmrc.agentservicesaccount.forms.subscriptions.ChangeSubscriptionAddressForm.postcodeKey
 import uk.gov.hmrc.agentservicesaccount.models.BusinessAddress
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.CT
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.STT
@@ -69,7 +71,11 @@ extends ViewBaseSpec {
     message = messages(s"$agentRegimePrefix.error.country.required")
   )
 
-  def render(form: Form[BusinessAddress], isUk: Boolean, isInvalid: Boolean): Document = Jsoup.parse(
+  def render(
+    form: Form[BusinessAddress],
+    isUk: Boolean,
+    isInvalid: Boolean
+  ): Document = Jsoup.parse(
     view(
       form,
       agentRegime,
@@ -114,7 +120,11 @@ extends ViewBaseSpec {
 
     "first viewing page" should {
 
-      val doc: Document = render(ukAddressForm, isUk = true, isInvalid = false)
+      val doc: Document = render(
+        ukAddressForm,
+        isUk = true,
+        isInvalid = false
+      )
 
       testServiceStaticContent(doc)
 
@@ -125,7 +135,11 @@ extends ViewBaseSpec {
       }
 
       "display the correct page title - isInvalid true" in {
-        val isInvalidDoc: Document = render(ukAddressForm, isUk = true, isInvalid = true)
+        val isInvalidDoc: Document = render(
+          ukAddressForm,
+          isUk = true,
+          isInvalid = true
+        )
         isInvalidDoc.title() mustBe s"$title - Agent services account - GOV.UK"
       }
 
@@ -140,7 +154,11 @@ extends ViewBaseSpec {
       }
 
       "display the correct inputs for non-UK addresses" in {
-        val nonUkDoc = render(nonUkAddressForm, isUk = false, isInvalid = false)
+        val nonUkDoc = render(
+          nonUkAddressForm,
+          isUk = false,
+          isInvalid = false
+        )
         val radios = nonUkDoc.select(".govuk-radios__item")
         radios.size() mustBe 2
 //        radios.get(0).text() mustBe asaDetailsAgencyAddress + " " + messages(s"$agentRegimePrefix.change-address.use-asa.true.hint")
@@ -152,7 +170,11 @@ extends ViewBaseSpec {
 
       "display the correct inputs for UK addresses - STT" in {
         val sttUkAddressForm: Form[BusinessAddress] = ChangeSubscriptionAddressForm.ukForm(STT)
-        val sttDoc: Document = render(sttUkAddressForm, isUk = true, isInvalid = false)
+        val sttDoc: Document = render(
+          sttUkAddressForm,
+          isUk = true,
+          isInvalid = false
+        )
         val radios = sttDoc.select(".govuk-radios__item")
         radios.size() mustBe 2
 //        radios.get(0).text() mustBe asaDetailsAgencyAddress + " " + messages(s"$agentRegimePrefix.change-address.use-asa.true.hint")
@@ -165,7 +187,11 @@ extends ViewBaseSpec {
 
     "UK form is submitted with postcode errors should" should {
 
-      val doc: Document = render(ukAddressFormWithPostCodeError, isUk = true, isInvalid = false)
+      val doc: Document = render(
+        ukAddressFormWithPostCodeError,
+        isUk = true,
+        isInvalid = false
+      )
 
       testServiceStaticContent(doc)
 
@@ -192,7 +218,11 @@ extends ViewBaseSpec {
 
     "non-UK form is submitted with country code errors should" should {
 
-      val doc: Document = render(nonUkAddressFormWithCountryCodeError, isUk = false, isInvalid = false)
+      val doc: Document = render(
+        nonUkAddressFormWithCountryCodeError,
+        isUk = false,
+        isInvalid = false
+      )
 
       testServiceStaticContent(doc)
 
