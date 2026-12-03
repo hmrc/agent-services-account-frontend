@@ -17,6 +17,7 @@
 package uk.gov.hmrc.agentservicesaccount.forms.subscriptions
 
 import org.apache.commons.lang3.RandomStringUtils
+import org.scalatest.EitherValues
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import play.api.data.Form
@@ -29,7 +30,8 @@ import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.STT
 
 class ChangeSubscriptionAddressFormSpec
 extends AnyWordSpec
-with Matchers {
+with Matchers
+with EitherValues {
 
   private val regimes = Seq(PAYE, SA, STT)
 
@@ -301,6 +303,34 @@ with Matchers {
         checkNonUkAddressValid(businessAddressFromParams(params), regime) shouldBe false
       }
     }
+  }
+
+  "ChangeSubscriptionAddressForm - postcodeMapping" should {
+    regimes.foreach { regime =>
+      s"mapping a $regime post code" should {
+        val mapping = postcodeMapping(regime)
+
+        "handle valid postcodes" in {
+          mapping.bind(Map("" -> "G1 1XQ")).value shouldBe "G1 1XQ"
+          mapping.bind(Map("" -> "W12 7FW")).value shouldBe "W12 7FW"
+          mapping.bind(Map("" -> "SW1A 2AA")).value shouldBe "SW1A 2AA"
+          mapping.bind(Map("" -> "TF4 3TR")).value shouldBe "TF4 3TR"
+          mapping.bind(Map("" -> "EC1A 1BB")).value shouldBe "EC1A 1BB"
+          mapping.bind(Map("" -> "W1A 0AX")).value shouldBe "W1A 0AX"
+          mapping.bind(Map("" -> "BFPO 1234")).value shouldBe "BFPO 1234"
+        }
+
+        "reject invalid postcodes" in {
+          mapping.bind(Map("" -> "INVALID")).left.value should not be empty
+          mapping.bind(Map("" -> "123456")).left.value should not be empty
+          mapping.bind(Map("" -> "SW1A")).left.value should not be empty
+          mapping.bind(Map("" -> "SW1A 2A")).left.value should not be empty
+          mapping.bind(Map("" -> "")).left.value should not be empty
+        }
+
+      }
+    }
+
   }
 
 }

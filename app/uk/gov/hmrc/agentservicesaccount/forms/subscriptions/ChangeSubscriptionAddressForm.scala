@@ -20,7 +20,6 @@ import play.api.data.Form
 import play.api.data.Forms.*
 import uk.gov.hmrc.agentservicesaccount.forms.CommonValidators.trimmedText
 import uk.gov.hmrc.agentservicesaccount.models.BusinessAddress
-import uk.gov.hmrc.agentservicesaccount.models.PostCode
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.CT
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.PAYE
@@ -36,7 +35,7 @@ object ChangeSubscriptionAddressForm {
   val postcodeKey = "postcode"
   val countryCodeKey = "countryCode"
 
-  def lineRegex(agentRegime: AgentRegime): String =
+  private def lineRegex(agentRegime: AgentRegime): String =
     if (agentRegime == PAYE)
       "^[a-zA-Z0-9 .,()!@-]*$"
     else
@@ -74,19 +73,26 @@ object ChangeSubscriptionAddressForm {
     row: Int,
     viaCheckAddressValid: Boolean = false
   ) = {
+    val maxLength = maxLen(
+      agentRegime,
+      row,
+      viaCheckAddressValid
+    )
     trimmedText
       .verifying(s"${agentRegime.msgPrefix}.error.addressLine$row.required", _.nonEmpty)
-      .verifying(
-        s"${agentRegime.msgPrefix}.error.addressLine$row.length",
-        _.length <= maxLen(
-          agentRegime,
-          row,
-          viaCheckAddressValid
-        )
-      )
+      .verifying(s"${agentRegime.msgPrefix}.error.addressLine$row.length", _.length <= maxLength)
       .verifying(s"${agentRegime.msgPrefix}.error.addressLine$row.invalid", _.matches(lineRegex(agentRegime)))
   }
 
+  //  TODO: 12792 Add change-address in front of .error
+  private[subscriptions] def postcodeMapping(agentRegime: AgentRegime) = {
+    val postcodeRegex = """^[A-Z]{1,2}[0-9][0-9A-Z]?\s?[0-9][A-Z]{2}$|BFPO\s?[0-9]{1,5}$""".r
+    trimmedText
+      .verifying(s"${agentRegime.msgPrefix}.error.postcode.required", _.nonEmpty)
+      .verifying(s"${agentRegime.msgPrefix}.error.postcode.invalid", postcodeRegex.matches)
+  }
+
+  //  TODO: 12792 Add change-address in front of .error
   private def countryCodeMapping(agentRegime: AgentRegime) = {
     trimmedText
       .verifying(s"${agentRegime.msgPrefix}.error.country.required", _.nonEmpty)
@@ -106,7 +112,7 @@ object ChangeSubscriptionAddressForm {
         4,
         viaCheckAddressValid
       )),
-      postcodeKey -> PostCode.mapping(agentRegime)
+      postcodeKey -> postcodeMapping(agentRegime)
     )(BusinessAddress.ukFormApply)(BusinessAddress.ukFormUnapply)
 
   private def nonUkFormMapping(agentRegime: AgentRegime) =
