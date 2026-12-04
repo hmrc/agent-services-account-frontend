@@ -67,12 +67,12 @@ extends ViewBaseSpec {
 
   private val ukAddressFormWithPostCodeError: Form[BusinessAddress] = ukAddressForm.withError(
     key = postcodeKey,
-    message = messages(s"$agentRegimePrefix.error.postcode.required")
+    message = messages(s"$agentRegimePrefix.change-address.error.postcode.required")
   )
 
   private val nonUkAddressFormWithCountryCodeError: Form[BusinessAddress] = nonUkAddressForm.withError(
     key = countryCodeKey,
-    message = messages(s"$agentRegimePrefix.error.country.required")
+    message = messages(s"$agentRegimePrefix.change-address.error.country.required")
   )
 
   def render(
@@ -272,7 +272,7 @@ extends ViewBaseSpec {
 
       "display correct error summary link" in {
         val errorLink: Element = doc.select(".govuk-error-summary__list a").first()
-        errorLink.text() mustBe messages(s"$agentRegimePrefix.error.postcode.required")
+        errorLink.text() mustBe messages(s"$agentRegimePrefix.change-address.error.postcode.required")
         errorLink.attr("href") mustBe s"#$postcodeKey"
       }
 
@@ -281,7 +281,7 @@ extends ViewBaseSpec {
       }
 
       "display error message on form" in {
-        doc.select(".govuk-error-message").text() mustBe s"Error: ${messages(s"$agentRegimePrefix.error.postcode.required")}"
+        doc.select(".govuk-error-message").text() mustBe s"Error: ${messages(s"$agentRegimePrefix.change-address.error.postcode.required")}"
       }
     }
 
@@ -303,7 +303,7 @@ extends ViewBaseSpec {
 
       "display correct error summary link" in {
         val errorLink: Element = doc.select(".govuk-error-summary__list a").first()
-        errorLink.text() mustBe messages(s"$agentRegimePrefix.error.country.required")
+        errorLink.text() mustBe messages(s"$agentRegimePrefix.change-address.error.country.required")
         errorLink.attr("href") mustBe s"#$countryCodeKey"
       }
 
@@ -312,7 +312,7 @@ extends ViewBaseSpec {
       }
 
       "display error message on form" in {
-        doc.select(".govuk-error-message").text() mustBe s"Error: ${messages(s"$agentRegimePrefix.error.country.required")}"
+        doc.select(".govuk-error-message").text() mustBe s"Error: ${messages(s"$agentRegimePrefix.change-address.error.country.required")}"
       }
     }
 

@@ -67,7 +67,6 @@ object ChangeSubscriptionAddressForm {
 
   def maxLineLengths(agentRegime: AgentRegime): List[Int] = (1 to 4).map(maxLen(agentRegime, _)).toList
 
-//  TODO: 12792 Add change-address in front of .error
   private def lineMapping(
     agentRegime: AgentRegime,
     row: Int,
@@ -79,24 +78,22 @@ object ChangeSubscriptionAddressForm {
       viaCheckAddressValid
     )
     trimmedText
-      .verifying(s"${agentRegime.msgPrefix}.error.addressLine$row.required", _.nonEmpty)
-      .verifying(s"${agentRegime.msgPrefix}.error.addressLine$row.length", _.length <= maxLength)
-      .verifying(s"${agentRegime.msgPrefix}.error.addressLine$row.invalid", _.matches(lineRegex(agentRegime)))
+      .verifying(s"${agentRegime.msgPrefix}.change-address.error.addressLine$row.required", _.nonEmpty)
+      .verifying(s"${agentRegime.msgPrefix}.change-address.error.addressLine$row.length", _.length <= maxLength)
+      .verifying(s"${agentRegime.msgPrefix}.change-address.error.addressLine$row.invalid", _.matches(lineRegex(agentRegime)))
   }
 
-  //  TODO: 12792 Add change-address in front of .error
   private[subscriptions] def postcodeMapping(agentRegime: AgentRegime) = {
     val postcodeRegex = """^[A-Z]{1,2}[0-9][0-9A-Z]?\s?[0-9][A-Z]{2}$|BFPO\s?[0-9]{1,5}$""".r
     trimmedText
-      .verifying(s"${agentRegime.msgPrefix}.error.postcode.required", _.nonEmpty)
-      .verifying(s"${agentRegime.msgPrefix}.error.postcode.invalid", postcodeRegex.matches)
+      .verifying(s"${agentRegime.msgPrefix}.change-address.error.postcode.required", _.nonEmpty)
+      .verifying(s"${agentRegime.msgPrefix}.change-address.error.postcode.invalid", postcodeRegex.matches)
   }
 
-  //  TODO: 12792 Add change-address in front of .error
   private def countryCodeMapping(agentRegime: AgentRegime) = {
     trimmedText
-      .verifying(s"${agentRegime.msgPrefix}.error.country.required", _.nonEmpty)
-      .verifying(s"${agentRegime.msgPrefix}.error.country.required", _.length == 2)
+      .verifying(s"${agentRegime.msgPrefix}.change-address.error.country.required", _.nonEmpty)
+      .verifying(s"${agentRegime.msgPrefix}.change-address.error.country.required", _.length == 2)
   }
 
   private def ukFormMapping(
