@@ -133,7 +133,7 @@ object ChangeSubscriptionAddressForm {
     address: BusinessAddress,
     agentRegime: AgentRegime
   ): Boolean = {
-//    TODO: 12792 See note in SubscriptionJourney
+//    TODO: 12792 Can I remove (and viaCheckAddressValid)
     val sttLine3And4TooLong: BusinessAddress => Boolean =
       agentRegime == STT && _.combinedLine3And4.getOrElse("").length > STT_MAX_LINE_LENGTH
     val form = Form(ukFormMapping(agentRegime, viaCheckAddressValid = true).verifying(!sttLine3And4TooLong(_)))

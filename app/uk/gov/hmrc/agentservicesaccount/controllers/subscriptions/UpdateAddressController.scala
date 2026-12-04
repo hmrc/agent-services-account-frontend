@@ -139,20 +139,7 @@ with RequestAwareLogging {
   ): Action[AnyContent] = actions.authActionWithSubscriptionJourney(agentRegime).async { implicit request =>
     val journey = request.subscriptionJourney
 
-    val address =
-      (journey.useCustomAddress match {
-        case Some(true) => journey.addressAnswer
-        case Some(false) => journey.asaDetails.agencyAddress
-        case _ => None
-      }).map(address =>
-//        TODO: 12792 See note in SubscriptionJourney
-        agentRegime match {
-          case STT => address.withCombinedLine3And4
-          case _ => address
-        }
-      )
-
-    address match {
+    journey.addressForRegime(agentRegime) match {
       case None => Future.successful(Redirect(routes.UpdateAddressController.showPage(agentRegime)))
       case Some(address) =>
         val form =
@@ -179,14 +166,7 @@ with RequestAwareLogging {
   ): Action[AnyContent] = actions.authActionWithSubscriptionJourney(agentRegime).async { implicit request =>
     val journey = request.subscriptionJourney
 
-    val address =
-      journey.useCustomAddress match {
-        case Some(true) => journey.addressAnswer
-        case Some(false) => journey.asaDetails.agencyAddress
-        case _ => None
-      }
-
-    address.map(_.isUk) match {
+    journey.addressForRegime(agentRegime).map(_.isUk) match {
       case None => Future.successful(Redirect(routes.UpdateAddressController.showPage(agentRegime)))
       case Some(isUk) =>
         val form =

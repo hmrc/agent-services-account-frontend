@@ -65,22 +65,26 @@ case class SubscriptionJourney(
     nameComplete && pnComplete && eaComplete && addressComplete
   }
 
-//  TODO: 12792 Make an addressForRegime method and utilise here in addressValidForRegime and also in updateAddresController to reduce/mitigate uses of withCombinedLine3And4 spread across code base
+  def addressForRegime(agentRegime: AgentRegime): Option[BusinessAddress] =
+    (useCustomAddress match {
+      case Some(true) => addressAnswer
+      case Some(false) => asaDetails.agencyAddress
+      case _ => None
+    }).map(address =>
+      agentRegime match {
+        case STT => address.withCombinedLine3And4
+        case _ => address
+      }
+    )
 
   // This is needed because address validation rules differ between ALF, ASA and the agent regimes,
   // so any selection of address (custom or ALF) must be validated against the regime-specific rules
-  def addressValidForRegime(agentRegime: AgentRegime): Boolean = {
-    val optAddress =
-      if (useCustomAddress.contains(true))
-        addressAnswer
-      else
-        asaDetails.agencyAddress
-    (agentRegime.ukOnly, optAddress) match {
+  def addressValidForRegime(agentRegime: AgentRegime): Boolean =
+    (agentRegime.ukOnly, addressForRegime(agentRegime)) match {
       case (_, Some(address)) if address.isUk => ChangeSubscriptionAddressForm.checkUkAddressValid(address, agentRegime)
       case (false, Some(address)) if !address.isUk => ChangeSubscriptionAddressForm.checkNonUkAddressValid(address, agentRegime)
       case _ => false
     }
-  }
 
 }
 
