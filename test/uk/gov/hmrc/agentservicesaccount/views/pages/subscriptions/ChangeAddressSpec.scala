@@ -24,6 +24,9 @@ import play.api.data.Form
 import uk.gov.hmrc.agentservicesaccount.forms.subscriptions.ChangeSubscriptionAddressForm
 import uk.gov.hmrc.agentservicesaccount.forms.subscriptions.ChangeSubscriptionAddressForm.countryCodeKey
 import uk.gov.hmrc.agentservicesaccount.forms.subscriptions.ChangeSubscriptionAddressForm.line1Key
+import uk.gov.hmrc.agentservicesaccount.forms.subscriptions.ChangeSubscriptionAddressForm.line2Key
+import uk.gov.hmrc.agentservicesaccount.forms.subscriptions.ChangeSubscriptionAddressForm.line3Key
+import uk.gov.hmrc.agentservicesaccount.forms.subscriptions.ChangeSubscriptionAddressForm.line4Key
 import uk.gov.hmrc.agentservicesaccount.forms.subscriptions.ChangeSubscriptionAddressForm.postcodeKey
 import uk.gov.hmrc.agentservicesaccount.models.BusinessAddress
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.CT
@@ -143,30 +146,43 @@ extends ViewBaseSpec {
         isInvalidDoc.title() mustBe s"${messages(s"$agentRegimePrefix.change-address.title.invalid")} - Agent services account - GOV.UK"
       }
 
+      def testAddressLineFormGroup(addressFormGroup: Element, labelKey: String, formKey: String) = {
+        addressFormGroup.hasClass("govuk-character-count") mustBe true
+        addressFormGroup.select(".govuk-label").text() mustBe messages(s"$agentRegimePrefix.change-address.$labelKey")
+        addressFormGroup.select("textarea").attr("name") mustBe formKey
+      }
+
       "display the correct inputs for UK addresses" in {
-//        TODO: 12792 Implement/Fix
         val pageFormGroups = doc.select(".govuk-form-group")
         pageFormGroups.size() mustBe 5
-        val addressLine1 = pageFormGroups.get(0)
-        addressLine1.hasClass(".govuk-character-count") mustBe true
-        addressLine1.getElementsByClass(".govuk-label").first().text() mustBe messages(s"$agentRegimePrefix.change-address.line1.label")
-        addressLine1.select("textbox").attr("name") mustBe line1Key
-        true mustBe false
+        testAddressLineFormGroup(pageFormGroups.get(0), "line1.label", line1Key)
+        testAddressLineFormGroup(pageFormGroups.get(1), "line2.label", line2Key)
+        testAddressLineFormGroup(pageFormGroups.get(2), "line3.label.optional", line3Key)
+        testAddressLineFormGroup(pageFormGroups.get(3), "line4.label.optional", line4Key)
+        val postcodeFormGroup = pageFormGroups.get(4)
+        postcodeFormGroup.hasClass("govuk-character-count") mustBe false
+        postcodeFormGroup.select(".govuk-label").text() mustBe messages(s"$agentRegimePrefix.change-address.postcode.label")
+        postcodeFormGroup.select("input").attr("name") mustBe postcodeKey
       }
 
       "display the correct inputs for non-UK addresses" in {
-//        TODO: 12792 Implement/Fix
         val nonUkDoc = render(
           nonUkAddressForm,
           isUk = false,
           isInvalid = false
         )
         val pageFormGroups = nonUkDoc.select(".govuk-form-group")
-        true mustBe false
+        pageFormGroups.size() mustBe 4
+        testAddressLineFormGroup(pageFormGroups.get(0), "line1.label", line1Key)
+        testAddressLineFormGroup(pageFormGroups.get(1), "line2.label", line2Key)
+        testAddressLineFormGroup(pageFormGroups.get(2), "line3.label", line3Key)
+        val countryCodeFormGroup = pageFormGroups.get(3)
+        countryCodeFormGroup.hasClass("govuk-character-count") mustBe false
+        countryCodeFormGroup.select(".govuk-label").text() mustBe messages(s"$agentRegimePrefix.change-address.country.label")
+        countryCodeFormGroup.select("select").attr("name") mustBe countryCodeKey
       }
 
       "display the correct inputs for UK addresses - STT" in {
-//        TODO: 12792 Implement/Fix
         val sttUkAddressForm: Form[BusinessAddress] = ChangeSubscriptionAddressForm.ukForm(STT)
         val sttDoc: Document = render(
           sttUkAddressForm,
@@ -174,7 +190,14 @@ extends ViewBaseSpec {
           isInvalid = false
         )
         val pageFormGroups = sttDoc.select(".govuk-form-group")
-        true mustBe false
+        pageFormGroups.size() mustBe 4
+        testAddressLineFormGroup(pageFormGroups.get(0), "line1.label", line1Key)
+        testAddressLineFormGroup(pageFormGroups.get(1), "line2.label", line2Key)
+        testAddressLineFormGroup(pageFormGroups.get(2), "line3.label.optional", line3Key)
+        val postcodeFormGroup = pageFormGroups.get(3)
+        postcodeFormGroup.hasClass("govuk-character-count") mustBe false
+        postcodeFormGroup.select(".govuk-label").text() mustBe messages(s"$agentRegimePrefix.change-address.postcode.label")
+        postcodeFormGroup.select("input").attr("name") mustBe postcodeKey
       }
     }
 
