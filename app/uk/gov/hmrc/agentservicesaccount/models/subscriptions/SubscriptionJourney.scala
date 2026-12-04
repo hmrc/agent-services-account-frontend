@@ -65,6 +65,8 @@ case class SubscriptionJourney(
     nameComplete && pnComplete && eaComplete && addressComplete
   }
 
+//  TODO: 12792 Make an addressForRegime method and utilise here in addressValidForRegime and also in updateAddresController to reduce/mitigate uses of withCombinedLine3And4 spread across code base
+
   // This is needed because address validation rules differ between ALF, ASA and the agent regimes,
   // so any selection of address (custom or ALF) must be validated against the regime-specific rules
   def addressValidForRegime(agentRegime: AgentRegime): Boolean = {

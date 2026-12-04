@@ -145,6 +145,7 @@ with RequestAwareLogging {
         case Some(false) => journey.asaDetails.agencyAddress
         case _ => None
       }).map(address =>
+//        TODO: 12792 See note in SubscriptionJourney
         agentRegime match {
           case STT => address.withCombinedLine3And4
           case _ => address
