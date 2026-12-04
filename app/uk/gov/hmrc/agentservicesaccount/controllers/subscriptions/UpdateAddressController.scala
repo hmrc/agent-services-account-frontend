@@ -17,7 +17,7 @@
 package uk.gov.hmrc.agentservicesaccount.controllers.subscriptions
 
 import play.api.i18n.I18nSupport
-import play.api.mvc._
+import play.api.mvc.*
 import uk.gov.hmrc.agentservicesaccount.actions.Actions
 import uk.gov.hmrc.agentservicesaccount.config.AppConfig
 import uk.gov.hmrc.agentservicesaccount.controllers.subscriptions.util.NextPageSelector.changeAddressPage
@@ -28,6 +28,7 @@ import uk.gov.hmrc.agentservicesaccount.forms.subscriptions.SubscriptionAddressF
 import uk.gov.hmrc.agentservicesaccount.models.BusinessAddress
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AddressFormValues
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime
+import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.STT
 import uk.gov.hmrc.agentservicesaccount.services.SessionCacheService
 import uk.gov.hmrc.agentservicesaccount.utils.CountryResolver
 import uk.gov.hmrc.agentservicesaccount.utils.RequestAwareLogging
@@ -35,7 +36,7 @@ import uk.gov.hmrc.agentservicesaccount.views.html.pages.subscriptions.change_ad
 import uk.gov.hmrc.agentservicesaccount.views.html.pages.subscriptions.update_address
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendController
 
-import javax.inject._
+import javax.inject.*
 import scala.concurrent.ExecutionContext
 import scala.concurrent.Future
 
@@ -139,11 +140,17 @@ with RequestAwareLogging {
     val journey = request.subscriptionJourney
 
     val address =
-      journey.useCustomAddress match {
+      (journey.useCustomAddress match {
         case Some(true) => journey.addressAnswer
         case Some(false) => journey.asaDetails.agencyAddress
         case _ => None
-      }
+      }).map(address =>
+//        TODO: 12792 See note in SubscriptionJourney
+        agentRegime match {
+          case STT => address.withCombinedLine3And4
+          case _ => address
+        }
+      )
 
     address match {
       case None => Future.successful(Redirect(routes.UpdateAddressController.showPage(agentRegime)))
@@ -179,11 +186,11 @@ with RequestAwareLogging {
         case _ => None
       }
 
-    address match {
+    address.map(_.isUk) match {
       case None => Future.successful(Redirect(routes.UpdateAddressController.showPage(agentRegime)))
-      case Some(address) =>
+      case Some(isUk) =>
         val form =
-          if (address.isUk) {
+          if (isUk) {
             ChangeSubscriptionAddressForm.ukForm(agentRegime)
           }
           else {
@@ -194,7 +201,7 @@ with RequestAwareLogging {
             Future.successful(BadRequest(change_address(
               formWithErrors,
               agentRegime,
-              address.isUk,
+              isUk,
               isInvalid
             ))),
           newAddress => {

@@ -65,7 +65,9 @@ case class SubscriptionJourney(
     nameComplete && pnComplete && eaComplete && addressComplete
   }
 
-  // This is needed because address validation rules differ between ALF, ASA and the 3 agent regimes,
+//  TODO: 12792 Make an addressForRegime method and utilise here in addressValidForRegime and also in updateAddresController to reduce/mitigate uses of withCombinedLine3And4 spread across code base
+
+  // This is needed because address validation rules differ between ALF, ASA and the agent regimes,
   // so any selection of address (custom or ALF) must be validated against the regime-specific rules
   def addressValidForRegime(agentRegime: AgentRegime): Boolean = {
     val optAddress =
@@ -73,32 +75,9 @@ case class SubscriptionJourney(
         addressAnswer
       else
         asaDetails.agencyAddress
-    (agentRegime, optAddress) match {
-      case (_, Some(address)) if address.isUk =>
-        ChangeSubscriptionAddressForm.ukForm(agentRegime).bind(
-          Map(
-            ChangeSubscriptionAddressForm.line1Key -> address.addressLine1,
-            ChangeSubscriptionAddressForm.line2Key -> address.addressLine2.getOrElse(""),
-            ChangeSubscriptionAddressForm.line3Key -> address.addressLine3.getOrElse(""),
-            ChangeSubscriptionAddressForm.line4Key -> address.addressLine4.getOrElse(""),
-            ChangeSubscriptionAddressForm.postcodeKey -> address.postalCode.getOrElse("")
-          )
-        ).fold(
-          _ => false,
-          _ => true
-        )
-      case (CT | SA, Some(address)) if !address.isUk =>
-        ChangeSubscriptionAddressForm.nonUkForm(agentRegime).bind(
-          Map(
-            ChangeSubscriptionAddressForm.line1Key -> address.addressLine1,
-            ChangeSubscriptionAddressForm.line2Key -> address.addressLine2.getOrElse(""),
-            ChangeSubscriptionAddressForm.line3Key -> address.addressLine3.getOrElse(""),
-            ChangeSubscriptionAddressForm.countryCodeKey -> address.countryCode
-          )
-        ).fold(
-          _ => false,
-          _ => true
-        )
+    (agentRegime.ukOnly, optAddress) match {
+      case (_, Some(address)) if address.isUk => ChangeSubscriptionAddressForm.checkUkAddressValid(address, agentRegime)
+      case (false, Some(address)) if !address.isUk => ChangeSubscriptionAddressForm.checkNonUkAddressValid(address, agentRegime)
       case _ => false
     }
   }
