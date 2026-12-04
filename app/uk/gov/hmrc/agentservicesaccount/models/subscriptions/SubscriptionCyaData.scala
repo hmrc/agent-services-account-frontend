@@ -55,7 +55,7 @@ case class SubscriptionCyaData(
     val asaDetailsAgencyAddress = SubscriptionAddress(
       line1 = address.addressLine1,
       line2 = address.addressLine2.getOrElse(""),
-      line3 = Some(address.combinedLine3And4),
+      line3 = address.combinedLine3And4,
       line4 = None,
       postCode = address.postalCode.map(PostcodeNormaliser.normalise)
     )

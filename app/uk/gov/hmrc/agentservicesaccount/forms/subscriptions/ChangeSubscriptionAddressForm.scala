@@ -137,7 +137,7 @@ object ChangeSubscriptionAddressForm {
     agentRegime: AgentRegime
   ): Boolean = {
     val sttLine3And4TooLong: BusinessAddress => Boolean =
-      agentRegime == STT && _.combinedLine3And4.length > STT_MAX_LINE_LENGTH
+      agentRegime == STT && _.combinedLine3And4.getOrElse("").length > STT_MAX_LINE_LENGTH
     val form = Form(ukFormMapping(agentRegime, viaCheckAddressValid = true).verifying(!sttLine3And4TooLong(_)))
       .bind(address.toChangeSubscriptionAddressFormMapping)
     simpleFormFold(form)
