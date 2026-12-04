@@ -166,6 +166,7 @@ with EitherValues {
       checkUkAddressValid(businessAddressFromParams(params), SA) shouldBe false
     }
 
+//    TODO: 12792 Alter this test??
     "ukForm return STT length errors for address line 4 > 0, checkUkAddressValid true" in {
       val params =
         validUkParams ++ Map(

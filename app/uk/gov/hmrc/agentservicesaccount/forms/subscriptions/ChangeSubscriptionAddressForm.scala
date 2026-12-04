@@ -62,6 +62,7 @@ object ChangeSubscriptionAddressForm {
       case STT =>
         row match
           case 1 => STT_MAX_LINE_1_LENGTH
+//          TODO: 12792 Is this just 0?
           case 4 if !viaCheckAddressValid => 0
           case _ => STT_MAX_LINE_LENGTH
 
