@@ -173,7 +173,6 @@ with RequestAwareLogging {
   ): Action[AnyContent] = actions.authActionWithSubscriptionJourney(agentRegime).async { implicit request =>
     val journey = request.subscriptionJourney
 
-//    TODO: 12792 Map to isUk as that is all we are using address for here
     val address =
       journey.useCustomAddress match {
         case Some(true) => journey.addressAnswer
@@ -181,11 +180,11 @@ with RequestAwareLogging {
         case _ => None
       }
 
-    address match {
+    address.map(_.isUk) match {
       case None => Future.successful(Redirect(routes.UpdateAddressController.showPage(agentRegime)))
-      case Some(address) =>
+      case Some(isUk) =>
         val form =
-          if (address.isUk) {
+          if (isUk) {
             ChangeSubscriptionAddressForm.ukForm(agentRegime)
           }
           else {
@@ -196,7 +195,7 @@ with RequestAwareLogging {
             Future.successful(BadRequest(change_address(
               formWithErrors,
               agentRegime,
-              address.isUk,
+              isUk,
               isInvalid
             ))),
           newAddress => {

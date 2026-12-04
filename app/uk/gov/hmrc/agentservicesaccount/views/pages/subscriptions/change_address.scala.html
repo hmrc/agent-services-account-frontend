@@ -39,8 +39,6 @@
         govukInsetText: GovukInsetText
 )
 
-@* TODO: 12792 Do not display address line 4 for STT *@
-
 @(form: Form[BusinessAddress], agentRegime: AgentRegime, isUk: Boolean, isInvalid: Boolean)(implicit msgs: Messages, request: RequestHeader, appConfig: AppConfig)
 
 @agentRegimePrefix = @{
