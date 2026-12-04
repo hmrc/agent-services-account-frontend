@@ -95,7 +95,7 @@
             )
         ).withFormField(form(line3Key)))
 
-        @if(isUk) {
+        @if(isUk && agentRegime != AgentRegime.STT) {
             @govukCharacterCount(CharCount(
                 rows = 1,
                 maxLength = Some(maxLen(agentRegime, 4)),
