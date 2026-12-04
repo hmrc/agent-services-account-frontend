@@ -114,9 +114,9 @@ with EitherValues {
         assertFieldErrors(
           ukForm(regime).bind(params),
           Map(
-            line1Key -> s"${regime.msgPrefix}.error.addressLine1.required",
-            line2Key -> s"${regime.msgPrefix}.error.addressLine2.required",
-            postcodeKey -> s"${regime.msgPrefix}.error.postcode.required"
+            line1Key -> s"${regime.msgPrefix}.change-address.error.addressLine1.required",
+            line2Key -> s"${regime.msgPrefix}.change-address.error.addressLine2.required",
+            postcodeKey -> s"${regime.msgPrefix}.change-address.error.postcode.required"
           )
         )
 
@@ -135,10 +135,10 @@ with EitherValues {
       assertFieldErrors(
         ukForm(PAYE).bind(params),
         Map(
-          line1Key -> s"${PAYE.msgPrefix}.error.addressLine1.length",
-          line2Key -> s"${PAYE.msgPrefix}.error.addressLine2.length",
-          line3Key -> s"${PAYE.msgPrefix}.error.addressLine3.length",
-          line4Key -> s"${PAYE.msgPrefix}.error.addressLine4.length"
+          line1Key -> s"${PAYE.msgPrefix}.change-address.error.addressLine1.length",
+          line2Key -> s"${PAYE.msgPrefix}.change-address.error.addressLine2.length",
+          line3Key -> s"${PAYE.msgPrefix}.change-address.error.addressLine3.length",
+          line4Key -> s"${PAYE.msgPrefix}.change-address.error.addressLine4.length"
         )
       )
 
@@ -156,10 +156,10 @@ with EitherValues {
       assertFieldErrors(
         ukForm(SA).bind(params),
         Map(
-          line1Key -> s"${SA.msgPrefix}.error.addressLine1.length",
-          line2Key -> s"${SA.msgPrefix}.error.addressLine2.length",
-          line3Key -> s"${SA.msgPrefix}.error.addressLine3.length",
-          line4Key -> s"${SA.msgPrefix}.error.addressLine4.length"
+          line1Key -> s"${SA.msgPrefix}.change-address.error.addressLine1.length",
+          line2Key -> s"${SA.msgPrefix}.change-address.error.addressLine2.length",
+          line3Key -> s"${SA.msgPrefix}.change-address.error.addressLine3.length",
+          line4Key -> s"${SA.msgPrefix}.change-address.error.addressLine4.length"
         )
       )
 
@@ -174,7 +174,7 @@ with EitherValues {
       assertFieldErrors(
         ukForm(STT).bind(params),
         Map(
-          line4Key -> "asa.agent-regime.stt.error.addressLine4.length"
+          line4Key -> "asa.agent-regime.stt.change-address.error.addressLine4.length"
         )
       )
 
@@ -190,7 +190,7 @@ with EitherValues {
       assertFieldErrors(
         ukForm(STT).bind(params),
         Map(
-          line4Key -> "asa.agent-regime.stt.error.addressLine4.length"
+          line4Key -> "asa.agent-regime.stt.change-address.error.addressLine4.length"
         )
       )
 
@@ -208,10 +208,10 @@ with EitherValues {
       assertFieldErrors(
         ukForm(PAYE).bind(params),
         Map(
-          line1Key -> s"${PAYE.msgPrefix}.error.addressLine1.invalid",
-          line2Key -> s"${PAYE.msgPrefix}.error.addressLine2.invalid",
-          line3Key -> s"${PAYE.msgPrefix}.error.addressLine3.invalid",
-          line4Key -> s"${PAYE.msgPrefix}.error.addressLine4.invalid"
+          line1Key -> s"${PAYE.msgPrefix}.change-address.error.addressLine1.invalid",
+          line2Key -> s"${PAYE.msgPrefix}.change-address.error.addressLine2.invalid",
+          line3Key -> s"${PAYE.msgPrefix}.change-address.error.addressLine3.invalid",
+          line4Key -> s"${PAYE.msgPrefix}.change-address.error.addressLine4.invalid"
         )
       )
 
@@ -229,10 +229,10 @@ with EitherValues {
       assertFieldErrors(
         ukForm(SA).bind(params),
         Map(
-          line1Key -> s"${SA.msgPrefix}.error.addressLine1.invalid",
-          line2Key -> s"${SA.msgPrefix}.error.addressLine2.invalid",
-          line3Key -> s"${SA.msgPrefix}.error.addressLine3.invalid",
-          line4Key -> s"${SA.msgPrefix}.error.addressLine4.invalid"
+          line1Key -> s"${SA.msgPrefix}.change-address.error.addressLine1.invalid",
+          line2Key -> s"${SA.msgPrefix}.change-address.error.addressLine2.invalid",
+          line3Key -> s"${SA.msgPrefix}.change-address.error.addressLine3.invalid",
+          line4Key -> s"${SA.msgPrefix}.change-address.error.addressLine4.invalid"
         )
       )
 
@@ -245,7 +245,7 @@ with EitherValues {
         assertFieldErrors(
           ukForm(regime).bind(params),
           Map(
-            postcodeKey -> s"${regime.msgPrefix}.error.postcode.invalid"
+            postcodeKey -> s"${regime.msgPrefix}.change-address.error.postcode.invalid"
           )
         )
 
@@ -279,10 +279,10 @@ with EitherValues {
         assertFieldErrors(
           nonUkForm(regime).bind(params),
           Map(
-            line1Key -> s"${regime.msgPrefix}.error.addressLine1.required",
-            line2Key -> s"${regime.msgPrefix}.error.addressLine2.required",
-            line3Key -> s"${regime.msgPrefix}.error.addressLine3.required",
-            countryCodeKey -> s"${regime.msgPrefix}.error.country.required"
+            line1Key -> s"${regime.msgPrefix}.change-address.error.addressLine1.required",
+            line2Key -> s"${regime.msgPrefix}.change-address.error.addressLine2.required",
+            line3Key -> s"${regime.msgPrefix}.change-address.error.addressLine3.required",
+            countryCodeKey -> s"${regime.msgPrefix}.change-address.error.country.required"
           )
         )
 
@@ -296,7 +296,7 @@ with EitherValues {
         assertFieldErrors(
           nonUkForm(regime).bind(params),
           Map(
-            countryCodeKey -> s"${regime.msgPrefix}.error.country.required"
+            countryCodeKey -> s"${regime.msgPrefix}.change-address.error.country.required"
           )
         )
 
