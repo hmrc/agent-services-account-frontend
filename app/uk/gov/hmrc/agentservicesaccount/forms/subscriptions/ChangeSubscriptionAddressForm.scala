@@ -49,40 +49,27 @@ object ChangeSubscriptionAddressForm {
 
   def maxLen(
     agentRegime: AgentRegime,
-    row: Int,
-    viaCheckAddressValid: Boolean = false
+    row: Int
   ): Int =
     agentRegime match
       case PAYE => PAYE_MAX_LINE_LENGTH
       case CT | SA =>
-        if (row == 4)
-          CT_SA_MAX_LINE_4_LENGTH
-        else
-          CT_SA_MAX_LINE_LENGTH
+        row match
+          case 4 => CT_SA_MAX_LINE_4_LENGTH
+          case _ => CT_SA_MAX_LINE_LENGTH
       case STT =>
         row match
           case 1 => STT_MAX_LINE_1_LENGTH
-//          TODO: 12792 Is this just 0?
-          case 4 if !viaCheckAddressValid => 0
+          case 4 => 0
           case _ => STT_MAX_LINE_LENGTH
 
   def maxLineLengths(agentRegime: AgentRegime): List[Int] = (1 to 4).map(maxLen(agentRegime, _)).toList
 
-  private def lineMapping(
-    agentRegime: AgentRegime,
-    row: Int,
-    viaCheckAddressValid: Boolean = false
-  ) = {
-    val maxLength = maxLen(
-      agentRegime,
-      row,
-      viaCheckAddressValid
-    )
+  private def lineMapping(agentRegime: AgentRegime, row: Int) =
     trimmedText
       .verifying(s"${agentRegime.msgPrefix}.change-address.error.addressLine$row.required", _.nonEmpty)
-      .verifying(s"${agentRegime.msgPrefix}.change-address.error.addressLine$row.length", _.length <= maxLength)
+      .verifying(s"${agentRegime.msgPrefix}.change-address.error.addressLine$row.length", _.length <= maxLen(agentRegime, row))
       .verifying(s"${agentRegime.msgPrefix}.change-address.error.addressLine$row.invalid", _.matches(lineRegex(agentRegime)))
-  }
 
   private[subscriptions] def postcodeMapping(agentRegime: AgentRegime) = {
     val postcodeRegex = """^[A-Z]{1,2}[0-9][0-9A-Z]?\s?[0-9][A-Z]{2}$|BFPO\s?[0-9]{1,5}$""".r
@@ -97,19 +84,12 @@ object ChangeSubscriptionAddressForm {
       .verifying(s"${agentRegime.msgPrefix}.change-address.error.country.required", _.length == 2)
   }
 
-  private def ukFormMapping(
-    agentRegime: AgentRegime,
-    viaCheckAddressValid: Boolean = false
-  ) =
+  private def ukFormMapping(agentRegime: AgentRegime) =
     mapping(
       line1Key -> lineMapping(agentRegime, 1),
       line2Key -> lineMapping(agentRegime, 2),
       line3Key -> optional(lineMapping(agentRegime, 3)),
-      line4Key -> optional(lineMapping(
-        agentRegime,
-        4,
-        viaCheckAddressValid
-      )),
+      line4Key -> optional(lineMapping(agentRegime, 4)),
       postcodeKey -> postcodeMapping(agentRegime)
     )(BusinessAddress.ukFormApply)(BusinessAddress.ukFormUnapply)
 
@@ -134,11 +114,7 @@ object ChangeSubscriptionAddressForm {
     address: BusinessAddress,
     agentRegime: AgentRegime
   ): Boolean = {
-//    TODO: 12792 Can I remove (and viaCheckAddressValid)
-    val sttLine3And4TooLong: BusinessAddress => Boolean =
-      agentRegime == STT && _.combinedLine3And4.getOrElse("").length > STT_MAX_LINE_LENGTH
-    val form = Form(ukFormMapping(agentRegime, viaCheckAddressValid = true).verifying(!sttLine3And4TooLong(_)))
-      .bind(address.toChangeSubscriptionAddressFormMapping)
+    val form = Form(ukFormMapping(agentRegime)).bind(address.toChangeSubscriptionAddressFormMapping)
     simpleFormFold(form)
   }
 
