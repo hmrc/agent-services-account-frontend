@@ -73,8 +73,7 @@ object NextPageSelector {
     case (`updatePhoneNumberPage`, _, regime) => subscriptions.routes.UpdateEmailAddressController.showPage(regime)
     case (`updateEmailAddressPage`, Some(journey), regime) =>
       (journey.useCustomEmail, regime, journey.asaDetails.agencyEmail.map(_.length)) match {
-        case (Some(false), CT | SA, Some(length)) if length > CT_SA_EMAIL_MAX_LENGTH =>
-          subscriptions.routes.UpdateEmailAddressController.showSaCtCustomPage(regime)
+        case (Some(false), CT | SA, Some(length)) if length > CT_SA_EMAIL_MAX_LENGTH => subscriptions.routes.UpdateEmailAddressController.showCustomPage(regime)
         case (Some(false), _, _) => subscriptions.routes.UpdateAddressController.showPage(regime)
         case _ => subscriptions.routes.UpdateEmailAddressController.showPage(regime)
       }

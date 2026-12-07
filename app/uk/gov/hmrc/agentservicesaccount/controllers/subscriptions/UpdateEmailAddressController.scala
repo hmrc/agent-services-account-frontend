@@ -32,7 +32,7 @@ import uk.gov.hmrc.agentservicesaccount.services.EmailVerificationService
 import uk.gov.hmrc.agentservicesaccount.services.SessionCacheService
 import uk.gov.hmrc.agentservicesaccount.utils.EmailDomainValidation
 import uk.gov.hmrc.agentservicesaccount.utils.RequestAwareLogging
-import uk.gov.hmrc.agentservicesaccount.views.html.pages.subscriptions.ctsa_custom_email_address
+import uk.gov.hmrc.agentservicesaccount.views.html.pages.subscriptions.custom_email_address
 import uk.gov.hmrc.agentservicesaccount.views.html.pages.subscriptions.update_email_address
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendController
 
@@ -46,7 +46,7 @@ class UpdateEmailAddressController @Inject() (
   val sessionCacheService: SessionCacheService,
   emailVerificationService: EmailVerificationService,
   update_email_address: update_email_address,
-  ctsa_custom_email_address: ctsa_custom_email_address,
+  custom_email_address: custom_email_address,
   cc: MessagesControllerComponents
 )(implicit
   appConfig: AppConfig,
@@ -151,7 +151,7 @@ with RequestAwareLogging {
     )
   }
 
-  def showSaCtCustomPage(agentRegime: AgentRegime): Action[AnyContent] = actions.authActionWithSubscriptionJourney(agentRegime).async { implicit request =>
+  def showCustomPage(agentRegime: AgentRegime): Action[AnyContent] = actions.authActionWithSubscriptionJourney(agentRegime).async { implicit request =>
     agentRegime match {
       case PAYE | STT => Future.successful(Redirect(routes.UpdateEmailAddressController.showPage(agentRegime)))
       case _ =>
@@ -162,7 +162,7 @@ with RequestAwareLogging {
         val form = SubscriptionEmailAddressForm.form(agentRegime, journey.asaDetails.agencyName.getOrElse(""))
 
         Future.successful(
-          Ok(ctsa_custom_email_address(
+          Ok(custom_email_address(
             form,
             asaDetailsAgencyEmail,
             agentRegime
@@ -171,14 +171,14 @@ with RequestAwareLogging {
     }
   }
 
-  def onSaCtCustomSubmit(agentRegime: AgentRegime): Action[AnyContent] = actions.authActionWithSubscriptionJourney(agentRegime).async { implicit request =>
+  def onCustomSubmit(agentRegime: AgentRegime): Action[AnyContent] = actions.authActionWithSubscriptionJourney(agentRegime).async { implicit request =>
     val journey = request.subscriptionJourney
 
     SubscriptionEmailAddressForm.form(agentRegime, journey.asaDetails.agencyName.getOrElse("")).bindFromRequest().fold(
       formWithErrors => {
         val asaDetailsAgencyEmail = journey.asaDetails.agencyEmail.getOrElse("")
         Future.successful(
-          BadRequest(ctsa_custom_email_address(
+          BadRequest(custom_email_address(
             formWithErrors,
             asaDetailsAgencyEmail,
             agentRegime
@@ -195,10 +195,10 @@ with RequestAwareLogging {
               newEmail,
               messagesApi.preferred(request).lang,
               routes.EmailVerificationEndpointController.finishEmailVerification(agentRegime),
-              routes.UpdateEmailAddressController.showSaCtCustomPage(agentRegime)
+              routes.UpdateEmailAddressController.showCustomPage(agentRegime)
             )
           } yield Redirect(redirectUri)
-        }).getOrElse(Future.successful(Redirect(routes.UpdateEmailAddressController.showSaCtCustomPage(agentRegime))))
+        }).getOrElse(Future.successful(Redirect(routes.UpdateEmailAddressController.showCustomPage(agentRegime))))
       }
     )
   }
