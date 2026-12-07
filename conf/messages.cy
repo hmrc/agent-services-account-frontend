@@ -550,6 +550,13 @@ asa.agent-regime.stt.change-address.error.addressLine3.invalid=Nodwch gyfeiriad 
 asa.agent-regime.stt.change-address.error.postcode.required=Nodwch god post
 asa.agent-regime.stt.change-address.error.postcode.invalid=Nodwch god post yn y fformat cywir
 
+asa.agent-regime.stt.check-your-answers.h1=Gwiriwch eich atebion
+asa.agent-regime.stt.check-your-answers.contact-name=Enw cyswllt
+asa.agent-regime.stt.check-your-answers.phone-number=Rhif ffôn
+asa.agent-regime.stt.check-your-answers.email=Cyfeiriad e-bost
+asa.agent-regime.stt.check-your-answers.address=Cyfeiriad
+asa.agent-regime.stt.check-your-answers.submit-button=Ymrestru ar gyfer Treth ar Drosglwyddo Gwarantau
+
 # Custom UR banner
 banner.heading=Helpwch i wella CThEF
 banner.link1=Rhowch gynnig ar y nodwedd grwpiau mynediad

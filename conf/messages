@@ -550,6 +550,13 @@ asa.agent-regime.stt.change-address.error.addressLine3.invalid=Enter an address 
 asa.agent-regime.stt.change-address.error.postcode.required=Enter a postcode
 asa.agent-regime.stt.change-address.error.postcode.invalid=Enter a postcode in the correct format
 
+asa.agent-regime.stt.check-your-answers.h1=Check your answers
+asa.agent-regime.stt.check-your-answers.contact-name=Contact name
+asa.agent-regime.stt.check-your-answers.phone-number=Telephone number
+asa.agent-regime.stt.check-your-answers.email=Email address
+asa.agent-regime.stt.check-your-answers.address=Address
+asa.agent-regime.stt.check-your-answers.submit-button=Enrol for Securities Transfer Tax
+
 # Custom UR banner
 banner.heading=Help improve HMRC services
 banner.link1=Try out our new access groups feature

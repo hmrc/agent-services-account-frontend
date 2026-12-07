@@ -22,6 +22,7 @@ import play.api.libs.json.Writes
 sealed trait SubscriptionRequest {
 
 //  TODO: 12793 Does agentName need to be Option[String] as STT does not need to send one??
+//  TOOD: 12793 Adds SttSubscriptionRequest
   val agentName: String
   val contactName: String
   val phoneNumber: Option[String]

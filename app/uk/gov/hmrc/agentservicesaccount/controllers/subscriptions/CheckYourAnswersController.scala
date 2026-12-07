@@ -152,6 +152,7 @@ with RequestAwareLogging {
         Some(subscriptionRoutes.UpdateBusinessNameController.showPage(agentRegime))
     val emailAddressLink =
       (agentRegime, agencyDetailsEmailLength) match {
+//        TODO: 12793 Remove SaCt from name of route
         case (CT | SA, Some(length)) if length > CT_SA_EMAIL_MAX_LENGTH => Some(subscriptionRoutes.UpdateEmailAddressController.showSaCtCustomPage(agentRegime))
         case _ => Some(subscriptionRoutes.UpdateEmailAddressController.showPage(agentRegime))
       }
