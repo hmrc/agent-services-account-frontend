@@ -122,7 +122,12 @@ with TestConstants {
         journey.addressValidForRegime(agentRegime) shouldBe true
       }
 
-      "return false for an invalid address" in {}
+      "return false for an invalid address" in {
+        val invalidNonUkAddress = nonUkBusinessAddress.copy(addressLine1 = "a".repeat(100))
+        val journey = subscriptionBaseJourney.copy(useCustomAddress = Some(true), addressAnswer = Some(invalidNonUkAddress))
+
+        journey.addressValidForRegime(agentRegime) shouldBe false
+      }
     }
   })
 
@@ -203,7 +208,12 @@ with TestConstants {
         journey.addressValidForRegime(agentRegime) shouldBe true
       }
 
-      "return false for an invalid address" in {}
+      "return false for an invalid address" in {
+        val invalidUkAddress = ukBusinessAddress.copy(addressLine1 = "a".repeat(100))
+        val journey = subscriptionBaseJourney.copy(useCustomAddress = Some(true), addressAnswer = Some(invalidUkAddress))
+
+        journey.addressValidForRegime(agentRegime) shouldBe false
+      }
 
       if (agentRegime == STT) {
         "return true if line 3 and line 4 combined are less than max valid length" in {}
