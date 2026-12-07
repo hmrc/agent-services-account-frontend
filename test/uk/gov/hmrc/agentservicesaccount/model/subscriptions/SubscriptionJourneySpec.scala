@@ -1,0 +1,188 @@
+/*
+ * Copyright 2026 HM Revenue & Customs
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+package uk.gov.hmrc.agentservicesaccount.model.subscriptions
+
+import org.scalatest.OptionValues
+import org.scalatest.matchers.should.Matchers
+import org.scalatest.wordspec.AnyWordSpec
+import uk.gov.hmrc.agentservicesaccount.models.*
+import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.CT
+import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.PAYE
+import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.SA
+import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.STT
+import uk.gov.hmrc.agentservicesaccount.models.subscriptions.SubscriptionJourney
+
+//TODO: 12792 Implement unit tests
+class SubscriptionJourneySpec
+extends AnyWordSpec
+with Matchers
+with OptionValues {
+
+  List(CT, SA).foreach(agentRegime => {
+    s"SubscriptionJourney.isComplete - $agentRegime" should {
+      "return true when required data is complete - custom Some(true)" in {}
+
+      "return true when required data is complete - custom None" in {}
+
+      "return false when required data is missing - custom Some(true)" in {
+        val journey = SubscriptionJourney(
+          asaDetails = AgencyDetails(
+            None,
+            None,
+            None,
+            None
+          ),
+          doYouAlreadyManage = Some(false),
+          youMayNotNeedToApply = Some(false),
+          useCustomBusinessName = Some(true),
+          businessNameAnswer = None,
+          useCustomPhoneNumber = Some(true),
+          phoneNumberAnswer = None,
+          useCustomEmail = Some(true),
+          emailAnswer = None,
+          useCustomAddress = Some(true),
+          addressAnswer = None
+        )
+
+        val result = journey.isComplete(agentRegime)
+
+        result shouldBe false
+      }
+
+      "return false when required data is missing - custom None" in {
+        val journey = SubscriptionJourney(
+          asaDetails = AgencyDetails(
+            None,
+            None,
+            None,
+            None
+          ),
+          useCustomBusinessName = None,
+          businessNameAnswer = None,
+          useCustomPhoneNumber = None,
+          phoneNumberAnswer = None,
+          useCustomEmail = None,
+          emailAnswer = None,
+          useCustomAddress = None,
+          addressAnswer = None
+        )
+
+        val result = journey.isComplete(agentRegime)
+
+        result shouldBe false
+      }
+    }
+
+    s"SubscriptionJourney.addressValidForRegime (non-UK address) - $agentRegime" should {
+      "return true for a valid address" in {}
+
+      "return false for an invalid address" in {}
+    }
+  })
+
+  List(PAYE, STT).foreach(agentRegime => {
+    s"SubscriptionCyaData.isComplete - $agentRegime" should {
+      "return true when required data is complete - custom Some(true)" in {}
+
+      "return true when required data is complete - custom None" in {}
+
+      "return false when required data is missing - custom Some(true)" in {
+        val journey = SubscriptionJourney(
+          asaDetails = AgencyDetails(
+            None,
+            None,
+            None,
+            None
+          ),
+          doYouAlreadyManage = Some(false),
+          youMayNotNeedToApply = Some(false),
+          useCustomBusinessName = Some(true),
+          businessNameAnswer = None,
+          useCustomPhoneNumber = Some(true),
+          phoneNumberAnswer = None,
+          useCustomEmail = Some(true),
+          emailAnswer = None,
+          useCustomAddress = Some(true),
+          addressAnswer = None
+        )
+
+        val result = journey.isComplete(agentRegime)
+
+        result shouldBe false
+      }
+
+      "return false when required data is missing - custom None" in {
+        val journey = SubscriptionJourney(
+          asaDetails = AgencyDetails(
+            None,
+            None,
+            None,
+            None
+          ),
+          useCustomBusinessName = None,
+          businessNameAnswer = None,
+          useCustomPhoneNumber = None,
+          phoneNumberAnswer = None,
+          useCustomEmail = None,
+          emailAnswer = None,
+          useCustomAddress = None,
+          addressAnswer = None
+        )
+
+        val result = journey.isComplete(agentRegime)
+
+        result shouldBe false
+      }
+    }
+  })
+
+  List(
+    CT,
+    SA,
+    PAYE,
+    STT
+  ).foreach(agentRegime => {
+    s"SubscriptionJourney.addressValidForRegime (UK address) - $agentRegime" should {
+      "return true for a valid address" in {}
+
+      "return false for an invalid address" in {}
+
+      if (agentRegime == STT) {
+        "return true if line 3 and line 4 combined are less than max valid length" in {}
+
+        "return true if line 3 and line 4 combined is equal to max valid length" in {}
+
+        "return false if line 3 and line 4 combined are more than max valid length" in {}
+      }
+    }
+  })
+
+  List(CT, SA, PAYE).foreach(agentRegime => {
+    s"SubscriptionJourney.addressForRegime - $agentRegime" should {
+      "return address answer if useCustomAddress is true" in {}
+
+      "return ASA agency address if useCustomAddress is false" in {}
+    }
+  })
+
+  "SubscriptionJourney.addressForRegime - STT" should {
+    "return address answer with combined line 3 and line 4 if useCustomAddress is true" in {}
+
+    "return ASA agency address with combined line 3 and line 4 if useCustomAddress is false" in {}
+  }
+
+}
