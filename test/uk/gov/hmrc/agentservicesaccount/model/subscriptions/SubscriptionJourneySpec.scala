@@ -33,15 +33,24 @@ extends AnyWordSpec
 with Matchers
 with OptionValues
 with TestConstants {
-  
-//  private val address = BusinessAddress(
-//    addressLine1 = "Line 1",
-//    addressLine2 = None,
-//    addressLine3 = Some("Line 3"),
-//    addressLine4 = Some("Line 4"),
-//    postalCode = Some("AA1 1AA"),
-//    countryCode = "GB"
-//  )
+
+  private val ukBusinessAddress = BusinessAddress(
+    addressLine1 = "25 Any Street",
+    addressLine2 = Some("Any District"),
+    addressLine3 = None,
+    addressLine4 = None,
+    postalCode = Some("AA1 1AA"),
+    countryCode = "GB"
+  )
+
+  private val nonUkBusinessAddress = BusinessAddress(
+    addressLine1 = "25 Any Street",
+    addressLine2 = Some("Any District"),
+    addressLine3 = Some("Any Region"),
+    addressLine4 = None,
+    postalCode = None,
+    countryCode = "FR"
+  )
 
   List(CT, SA).foreach(agentRegime => {
     s"SubscriptionJourney.isComplete - $agentRegime" should {
@@ -107,7 +116,11 @@ with TestConstants {
     }
 
     s"SubscriptionJourney.addressValidForRegime (non-UK address) - $agentRegime" should {
-      "return true for a valid address" in {}
+      "return true for a valid address" in {
+        val journey = subscriptionBaseJourney.copy(useCustomAddress = Some(true), addressAnswer = Some(nonUkBusinessAddress))
+
+        journey.addressValidForRegime(agentRegime) shouldBe true
+      }
 
       "return false for an invalid address" in {}
     }
@@ -184,7 +197,11 @@ with TestConstants {
     STT
   ).foreach(agentRegime => {
     s"SubscriptionJourney.addressValidForRegime (UK address) - $agentRegime" should {
-      "return true for a valid address" in {}
+      "return true for a valid address" in {
+        val journey = subscriptionBaseJourney.copy(useCustomAddress = Some(true), addressAnswer = Some(ukBusinessAddress))
+
+        journey.addressValidForRegime(agentRegime) shouldBe true
+      }
 
       "return false for an invalid address" in {}
 
@@ -200,9 +217,17 @@ with TestConstants {
 
   List(CT, SA, PAYE).foreach(agentRegime => {
     s"SubscriptionJourney.addressForRegime - $agentRegime" should {
-      "return address answer if useCustomAddress is true" in {}
+      "return address answer if useCustomAddress is true" in {
+        val journey = subscriptionBaseJourney.copy(useCustomAddress = Some(true), addressAnswer = Some(ukBusinessAddress))
 
-      "return ASA agency address if useCustomAddress is false" in {}
+        journey.addressForRegime(agentRegime) shouldBe Some(ukBusinessAddress)
+      }
+
+      "return ASA agency address if useCustomAddress is false" in {
+        val journey = subscriptionBaseJourney.copy(useCustomAddress = Some(false))
+
+        journey.addressForRegime(agentRegime) shouldBe subscriptionAgencyDetails.agencyAddress
+      }
     }
   })
 
