@@ -150,6 +150,7 @@ with RequestAwareLogging {
         Some(subscriptionRoutes.UpdateContactNameController.showPage(agentRegime))
       else
         Some(subscriptionRoutes.UpdateBusinessNameController.showPage(agentRegime))
+//        TODO: 12793 Move into emailValidForRegime in SubscriptionJourney and add unit tests
     val emailAddressLink =
       (agentRegime, agencyDetailsEmailLength) match {
         case (CT | SA, Some(length)) if length > CT_SA_EMAIL_MAX_LENGTH => Some(subscriptionRoutes.UpdateEmailAddressController.showCustomPage(agentRegime))
