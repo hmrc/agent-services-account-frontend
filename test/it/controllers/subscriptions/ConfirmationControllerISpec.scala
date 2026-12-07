@@ -56,10 +56,16 @@ extends ComponentBaseISpec {
 
         result.status shouldBe OK
         result.body should include(messages("asa.agent-regime.confirmation.title"))
-        result.body should include(messages("asa.agent-regime.confirmation.panel.body"))
-        result.body should include(messages("asa.agent-regime.confirmation.p1"))
-        result.body should include(messages("asa.agent-regime.confirmation.p2"))
-        result.body should include(messages("asa.agent-regime.confirmation.p3"))
+        if (agentRegime == STT) {
+          result.body should include("Your agent code is ABC123")
+          result.body should include(messages("asa.agent-regime.stt.confirmation.p1"))
+        }
+        else {
+          result.body should include(messages("asa.agent-regime.confirmation.panel.body"))
+          result.body should include(messages("asa.agent-regime.confirmation.p1"))
+          result.body should include(messages("asa.agent-regime.confirmation.p2"))
+          result.body should include(messages("asa.agent-regime.confirmation.p3"))
+        }
       }
 
       "redirect to home when user has not submitted their SubscriptionJourney" in {
