@@ -20,6 +20,7 @@ import org.scalatest.OptionValues
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import support.TestConstants
+import uk.gov.hmrc.agentservicesaccount.forms.subscriptions.ChangeSubscriptionAddressForm
 import uk.gov.hmrc.agentservicesaccount.models.*
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.CT
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.PAYE
@@ -27,7 +28,6 @@ import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.SA
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.STT
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.SubscriptionJourney
 
-//TODO: 12792 Implement unit tests
 class SubscriptionJourneySpec
 extends AnyWordSpec
 with Matchers
@@ -216,11 +216,30 @@ with TestConstants {
       }
 
       if (agentRegime == STT) {
-        "return true if line 3 and line 4 combined are less than max valid length" in {}
+        val maxLengthSTTLine3 = ChangeSubscriptionAddressForm.maxLen(agentRegime, 3)
+        "return true if line 3 and line 4 combined are less than max valid length" in {
+          val cutIndex = Math.floor(maxLengthSTTLine3 / 2).toInt
+          val address = ukBusinessAddress.copy(addressLine3 = Some("a".repeat(cutIndex)), addressLine4 = Some("a".repeat(maxLengthSTTLine3 - 2 - cutIndex)))
+          val journey = subscriptionBaseJourney.copy(useCustomAddress = Some(true), addressAnswer = Some(address))
 
-        "return true if line 3 and line 4 combined is equal to max valid length" in {}
+          journey.addressValidForRegime(agentRegime) shouldBe true
+        }
 
-        "return false if line 3 and line 4 combined are more than max valid length" in {}
+        "return true if line 3 and line 4 combined is equal to max valid length" in {
+          val cutIndex = Math.floor(maxLengthSTTLine3 / 2).toInt
+          val address = ukBusinessAddress.copy(addressLine3 = Some("a".repeat(cutIndex)), addressLine4 = Some("a".repeat(maxLengthSTTLine3 - 1 - cutIndex)))
+          val journey = subscriptionBaseJourney.copy(useCustomAddress = Some(true), addressAnswer = Some(address))
+
+          journey.addressValidForRegime(agentRegime) shouldBe true
+        }
+
+        "return false if line 3 and line 4 combined are more than max valid length" in {
+          val cutIndex = Math.floor(maxLengthSTTLine3 / 2).toInt
+          val address = ukBusinessAddress.copy(addressLine3 = Some("a".repeat(cutIndex)), addressLine4 = Some("a".repeat(maxLengthSTTLine3 - cutIndex)))
+          val journey = subscriptionBaseJourney.copy(useCustomAddress = Some(true), addressAnswer = Some(address))
+
+          journey.addressValidForRegime(agentRegime) shouldBe false
+        }
       }
     }
   })
@@ -242,9 +261,17 @@ with TestConstants {
   })
 
   "SubscriptionJourney.addressForRegime - STT" should {
-    "return address answer with combined line 3 and line 4 if useCustomAddress is true" in {}
+    "return address answer with combined line 3 and line 4 if useCustomAddress is true" in {
+      val journey = subscriptionBaseJourney.copy(useCustomAddress = Some(true), addressAnswer = Some(ukBusinessAddress))
 
-    "return ASA agency address with combined line 3 and line 4 if useCustomAddress is false" in {}
+      journey.addressForRegime(STT) shouldBe Some(ukBusinessAddress).map(_.withCombinedLine3And4)
+    }
+
+    "return ASA agency address with combined line 3 and line 4 if useCustomAddress is false" in {
+      val journey = subscriptionBaseJourney.copy(useCustomAddress = Some(false))
+
+      journey.addressForRegime(STT) shouldBe subscriptionAgencyDetails.agencyAddress.map(_.withCombinedLine3And4)
+    }
   }
 
 }
