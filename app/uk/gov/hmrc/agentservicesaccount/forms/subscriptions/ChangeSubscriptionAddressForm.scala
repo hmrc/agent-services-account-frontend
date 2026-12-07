@@ -65,7 +65,10 @@ object ChangeSubscriptionAddressForm {
 
   def maxLineLengths(agentRegime: AgentRegime): List[Int] = (1 to 4).map(maxLen(agentRegime, _)).toList
 
-  private def lineMapping(agentRegime: AgentRegime, row: Int) =
+  private def lineMapping(
+    agentRegime: AgentRegime,
+    row: Int
+  ) =
     trimmedText
       .verifying(s"${agentRegime.msgPrefix}.change-address.error.addressLine$row.required", _.nonEmpty)
       .verifying(s"${agentRegime.msgPrefix}.change-address.error.addressLine$row.length", _.length <= maxLen(agentRegime, row))

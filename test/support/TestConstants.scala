@@ -235,7 +235,10 @@ trait TestConstants {
     contactName = Some("My Name")
   )
 
-  def subscriptionFullJourney(agentRegime: AgentRegime, customAnswers: Boolean = false): SubscriptionJourney =
+  def subscriptionFullJourney(
+    agentRegime: AgentRegime,
+    customAnswers: Boolean = false
+  ): SubscriptionJourney =
     (agentRegime, customAnswers) match {
       case (CT | SA, false) => ctSaSubscriptionFullJourney
       case (PAYE | STT, false) => payeSttSubscriptionFullJourney
