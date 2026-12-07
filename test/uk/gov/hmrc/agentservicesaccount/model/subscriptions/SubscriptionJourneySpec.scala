@@ -19,6 +19,7 @@ package uk.gov.hmrc.agentservicesaccount.model.subscriptions
 import org.scalatest.OptionValues
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
+import support.TestConstants
 import uk.gov.hmrc.agentservicesaccount.models.*
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.CT
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.PAYE
@@ -30,13 +31,31 @@ import uk.gov.hmrc.agentservicesaccount.models.subscriptions.SubscriptionJourney
 class SubscriptionJourneySpec
 extends AnyWordSpec
 with Matchers
-with OptionValues {
+with OptionValues
+with TestConstants {
+  
+//  private val address = BusinessAddress(
+//    addressLine1 = "Line 1",
+//    addressLine2 = None,
+//    addressLine3 = Some("Line 3"),
+//    addressLine4 = Some("Line 4"),
+//    postalCode = Some("AA1 1AA"),
+//    countryCode = "GB"
+//  )
 
   List(CT, SA).foreach(agentRegime => {
     s"SubscriptionJourney.isComplete - $agentRegime" should {
-      "return true when required data is complete - custom Some(true)" in {}
+      "return true when required data is complete - custom Some(true)" in {
+        val result = subscriptionFullJourney(agentRegime, customAnswers = true).isComplete(agentRegime)
 
-      "return true when required data is complete - custom None" in {}
+        result shouldBe true
+      }
+
+      "return true when required data is complete - custom None" in {
+        val result = subscriptionFullJourney(agentRegime, customAnswers = false).isComplete(agentRegime)
+
+        result shouldBe true
+      }
 
       "return false when required data is missing - custom Some(true)" in {
         val journey = SubscriptionJourney(
@@ -96,9 +115,17 @@ with OptionValues {
 
   List(PAYE, STT).foreach(agentRegime => {
     s"SubscriptionCyaData.isComplete - $agentRegime" should {
-      "return true when required data is complete - custom Some(true)" in {}
+      "return true when required data is complete - custom Some(true)" in {
+        val result = subscriptionFullJourney(agentRegime, customAnswers = true).isComplete(agentRegime)
 
-      "return true when required data is complete - custom None" in {}
+        result shouldBe true
+      }
+
+      "return true when required data is complete - custom None" in {
+        val result = subscriptionFullJourney(agentRegime, customAnswers = false).isComplete(agentRegime)
+
+        result shouldBe true
+      }
 
       "return false when required data is missing - custom Some(true)" in {
         val journey = SubscriptionJourney(
