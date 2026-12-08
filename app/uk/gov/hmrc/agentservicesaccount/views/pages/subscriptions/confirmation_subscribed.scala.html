@@ -14,6 +14,7 @@
  * limitations under the License.
  *@
 
+@import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime
 @import uk.gov.hmrc.agentservicesaccount.config.AppConfig
 @import uk.gov.hmrc.agentservicesaccount.controllers.routes
 @import uk.gov.hmrc.agentservicesaccount.views.html.main
@@ -21,7 +22,7 @@
 
 @this(main: main, h2: h2, p: p, a: a, govukPanel: GovukPanel)
 
-@(agentCode: String)(implicit request: RequestHeader, msgs: Messages, appConfig: AppConfig)
+@(agentRegime: AgentRegime, agentCode: String)(implicit request: RequestHeader, msgs: Messages, appConfig: AppConfig)
 
 @main(pageTitle = msgs("asa.agent-regime.confirmation.title"), showSecondaryNav = false) {
     @govukPanel(
@@ -31,7 +32,7 @@
         )
     )
     @h2("common.what.happens.next")
-    @p("asa.agent-regime.stt.confirmation.link")
     @p("asa.agent-regime.stt.confirmation.p1")
-    @a(key = "asa.agent-regime.stt.confirmation.return-home", href = s"${routes.AgentServicesController.root().url}")
+    @p("asa.agent-regime.stt.confirmation.p2")
+    @a(key = "asa.agent-regime.stt.confirmation.link", href = s"${routes.AgentServicesController.root().url}")
 }
