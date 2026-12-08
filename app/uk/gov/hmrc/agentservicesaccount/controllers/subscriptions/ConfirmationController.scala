@@ -37,7 +37,7 @@ import scala.concurrent.Future
 class ConfirmationController @Inject() (implicit
   appConfig: AppConfig,
   actions: Actions,
-  confirmation: confirmation_submitted,
+  confirmationSubmitted: confirmation_submitted,
   confirmationSubscribed: confirmation_subscribed,
   cc: MessagesControllerComponents
 )
@@ -45,12 +45,18 @@ extends FrontendController(cc)
 with I18nSupport {
   def showConfirmationPage(agentRegime: AgentRegime): Action[AnyContent] = actions.authActionWithSubscriptionJourney(agentRegime).async { implicit request =>
     val journey = request.subscriptionJourney
+    val submittedConfirmationRegimes =
+      !List(
+        AgentRegime.CT,
+        AgentRegime.PAYE,
+        AgentRegime.SA
+      ).contains(agentRegime)
 
-    if (journey.isSubmitted && agentRegime == AgentRegime.STT) {
-      Ok(confirmationSubscribed(request.agentInfo.agentInformation.agentCode.getOrElse(""))).toFuture
+    if (journey.isSubmitted && submittedConfirmationRegimes) {
+      Ok(confirmationSubscribed(agentRegime, request.agentInfo.agentInformation.agentCode.getOrElse(""))).toFuture
     }
     else if (journey.isSubmitted) {
-      Ok(confirmation()).toFuture
+      Ok(confirmationSubmitted()).toFuture
     }
     else {
       Future.successful(Redirect(routes.AgentServicesController.root()))

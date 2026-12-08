@@ -550,11 +550,11 @@ asa.agent-regime.stt.change-address.error.addressLine3.invalid=Nodwch gyfeiriad 
 asa.agent-regime.stt.change-address.error.postcode.required=Nodwch god post
 asa.agent-regime.stt.change-address.error.postcode.invalid=Nodwch god post yn y fformat cywir
 
-asa.agent-regime.stt.confirmation.title=Application submitted
-asa.agent-regime.stt.confirmation.panel.body=Your agent code is {0}
-asa.agent-regime.stt.confirmation.link=you can now <a class="govuk-link" href={0} target="_blank" rel="noreferrer noopener"> use your agent code to view or manage your client's Security Transfer Tax (opens in a new tab)</a>
-asa.agent-regime.stt.confirmation.p1=We will get in touch with you using the contact details you provided.
-asa.agent-regime.stt.confirmation.return-home=Return to agent services account home
+asa.agent-regime.stt.confirmation.title=TODO Add welsh translation
+asa.agent-regime.stt.confirmation.panel.body=Eich cod asiant yw {0}
+asa.agent-regime.stt.confirmation.p1=TODO Add welsh translation
+asa.agent-regime.stt.confirmation.p2=Mae’n rhaid cadw’r cod hwn yn breifat. Rhannwch y cod gyda phobl sydd wir angen ei wybod yn unig.
+asa.agent-regime.stt.confirmation.link=Dychwelyd i hafan y cyfrif gwasanaethau asiant
 
 # Custom UR banner
 banner.heading=Helpwch i wella CThEF
