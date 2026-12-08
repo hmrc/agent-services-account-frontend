@@ -18,6 +18,7 @@ package uk.gov.hmrc.agentservicesaccount.models.subscriptions
 
 import play.api.libs.json.Json
 import play.api.libs.json.OFormat
+import uk.gov.hmrc.agentservicesaccount.forms.CommonValidators.CT_SA_EMAIL_MAX_LENGTH
 import uk.gov.hmrc.agentservicesaccount.forms.subscriptions.ChangeSubscriptionAddressForm
 import uk.gov.hmrc.agentservicesaccount.models.AgencyDetails
 import uk.gov.hmrc.agentservicesaccount.models.BusinessAddress
@@ -64,6 +65,11 @@ case class SubscriptionJourney(
     val addressComplete = answerComplete(useCustomAddress, addressAnswer) && addressValidForRegime(agentRegime)
     nameComplete && pnComplete && eaComplete && addressComplete
   }
+  
+  def agencyEmailValidForRegime(agentRegime: AgentRegime): Boolean =
+    (agentRegime, asaDetails.agencyEmail.map(_.length)) match
+      case (CT | SA, Some(length)) if length > CT_SA_EMAIL_MAX_LENGTH => false
+      case _ => true
 
   def addressForRegime(agentRegime: AgentRegime): Option[BusinessAddress] =
     (useCustomAddress match {

@@ -80,6 +80,7 @@ with RequestAwareLogging {
   def onSubmit(agentRegime: AgentRegime): Action[AnyContent] = actions.authActionWithSubscriptionJourney(agentRegime).async { implicit request =>
     val isWelsh = messagesApi.preferred(request).lang.code == "cy"
     withSubscriptionCyaData(request, agentRegime) { data =>
+//      TODO: 12793 Implement withSubscriptionRequest(data, journey, agentRegime)
       val requestModelOpt =
         if (agentRegime == PAYE) {
           request.subscriptionJourney.asaDetails.agencyName.flatMap(asaAgencyName => {
@@ -156,6 +157,11 @@ with RequestAwareLogging {
         case (CT | SA, Some(length)) if length > CT_SA_EMAIL_MAX_LENGTH => Some(subscriptionRoutes.UpdateEmailAddressController.showCustomPage(agentRegime))
         case _ => Some(subscriptionRoutes.UpdateEmailAddressController.showPage(agentRegime))
       }
+//      TODO: 12793 Needs access to journey = request.subscriptionJourney
+//    val emailAddressLink = if (agencyEmailValidForRegime(agentRegime))
+//      Some(subscriptionRoutes.UpdateEmailAddressController.showPage(agentRegime))
+//    else
+//      Some(subscriptionRoutes.UpdateEmailAddressController.showCustomPage(agentRegime))
     Seq(
       SummaryListData(
         key = nameRowKey,
