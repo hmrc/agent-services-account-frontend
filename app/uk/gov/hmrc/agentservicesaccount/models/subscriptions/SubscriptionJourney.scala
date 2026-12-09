@@ -66,6 +66,7 @@ case class SubscriptionJourney(
     nameComplete && pnComplete && eaComplete && addressComplete
   }
 
+//  TODO: 12793 Add unit tests for this
   def agencyEmailValidForRegime(agentRegime: AgentRegime): Boolean =
     (agentRegime, asaDetails.agencyEmail.map(_.length)) match
       case (CT | SA, Some(length)) if length > CT_SA_EMAIL_MAX_LENGTH => false
