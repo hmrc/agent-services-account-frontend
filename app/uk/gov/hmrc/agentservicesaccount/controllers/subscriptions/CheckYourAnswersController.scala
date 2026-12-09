@@ -197,7 +197,7 @@ with RequestAwareLogging {
       })
     }
     else {
-//      TODO: Make clear this is for CT/SA, can i do sanitise only if data.name matches asaAgencyName?
+//      TODO: 12793 Make clear this is for CT/SA, can i do sanitise only if data.name matches asaAgencyName?
       val sanitised = SanitiseSubscriptionName.sanitise(data.name, agentRegime)
       if (sanitised.removedCharacters.nonEmpty) {
         logger.warn(s"[subscriptions][CheckYourAnswersController][onSubmit] - Remove invalid characters ${sanitised.removedCharacters.mkString} from ASA agency name for ARN ${request.agentInfo.arn.value} and agent regime $agentRegime")(
