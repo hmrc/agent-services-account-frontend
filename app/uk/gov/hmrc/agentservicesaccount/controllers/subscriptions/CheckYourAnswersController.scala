@@ -209,8 +209,12 @@ with RequestAwareLogging {
           isWelsh,
           countryNameOpt = Some(countryResolver.countryName(dataWithSanitisedName.address.countryCode, checkLengthForSubmission = true))
         )
-      //    TODO: 12793 Implement for STT
-      case STT => None
+      case STT =>
+        data.toSubscriptionRequest(
+          agentRegime,
+          isWelsh,
+          asaAgentNameOpt = request.subscriptionJourney.asaDetails.agencyName
+        )
     }
   }
 
