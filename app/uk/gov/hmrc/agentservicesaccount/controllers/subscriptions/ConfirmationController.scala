@@ -45,14 +45,8 @@ extends FrontendController(cc)
 with I18nSupport {
   def showConfirmationPage(agentRegime: AgentRegime): Action[AnyContent] = actions.authActionWithSubscriptionJourney(agentRegime).async { implicit request =>
     val journey = request.subscriptionJourney
-    val submittedConfirmationRegimes =
-      !List(
-        AgentRegime.CT,
-        AgentRegime.PAYE,
-        AgentRegime.SA
-      ).contains(agentRegime)
 
-    if (journey.isSubmitted && submittedConfirmationRegimes) {
+    if (journey.isSubmitted && agentRegime.subscribesImmediately) {
       Ok(confirmationSubscribed(agentRegime, request.agentInfo.agentInformation.agentCode.getOrElse(""))).toFuture
     }
     else if (journey.isSubmitted) {

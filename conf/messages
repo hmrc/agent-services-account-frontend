@@ -183,12 +183,16 @@ asa.agent-regime.do-you-already-manage.existing.true=Yes, through their existing
 asa.agent-regime.you-may-not-need-to-apply.p1=You only need to apply and get a new agent code if you want to manage your clients between different team members or office locations.
 asa.agent-regime.you-may-not-need-to-apply.h1=Do you still want to apply?
 
-asa.agent-regime.confirmation.title=We’re processing your application
-asa.agent-regime.confirmation.panel.body=You’ll get an agent code within 5 days
-asa.agent-regime.confirmation.p1=You’ll receive an email once your agent code is ready. You can then use it to ask for authorisation from your clients.
-asa.agent-regime.confirmation.p2=We’ll also send you a letter with your agent code for your records.
-asa.agent-regime.confirmation.p3=This code must be kept private. Only share it with people who genuinely need to know it.
-asa.agent-regime.confirmation.return-home=Return to your agent services account homepage
+asa.agent-regime.confirmation-submitted.title=We’re processing your application
+asa.agent-regime.confirmation-submitted.panel.body=You’ll get an agent code within 5 days
+asa.agent-regime.confirmation-submitted.p1=You’ll receive an email once your agent code is ready. You can then use it to ask for authorisation from your clients.
+asa.agent-regime.confirmation-submitted.p2=We’ll also send you a letter with your agent code for your records.
+asa.agent-regime.confirmation-submitted.p3=This code must be kept private. Only share it with people who genuinely need to know it.
+asa.agent-regime.confirmation-submitted.return-home=Return to your agent services account homepage
+
+# Submissions
+
+asa.agent-regime.confirmation-subscribed.title=Application submitted
 
 # CT
 asa.agent-regime.ct.h2=Corporation Tax
