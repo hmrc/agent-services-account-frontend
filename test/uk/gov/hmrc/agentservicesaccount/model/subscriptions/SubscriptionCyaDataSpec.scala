@@ -261,7 +261,7 @@ with OptionValues {
           addressAnswer = None
         )
 
-        val result = SubscriptionCyaData.subscriptionJourneyToCyaData(journey, PAYE)
+        val result = SubscriptionCyaData.subscriptionJourneyToCyaData(journey, agentRegime)
 
         result shouldBe None
       }

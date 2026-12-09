@@ -204,16 +204,46 @@ trait TestConstants {
     addressAnswer = None
   )
 
+  val ctSaSubscriptionFullCustomJourney: SubscriptionJourney = SubscriptionJourney(
+    asaDetails = subscriptionAgencyDetails,
+    useCustomBusinessName = Some(true),
+    businessNameAnswer = Some("Custom Name"),
+    useCustomPhoneNumber = Some(true),
+    phoneNumberAnswer = Some("123456"),
+    useCustomEmail = Some(true),
+    emailAnswer = Some("custom@test.com"),
+    useCustomAddress = Some(true),
+    addressAnswer = Some(BusinessAddress(
+      addressLine1 = "Line 1",
+      addressLine2 = Some("Line 2"),
+      addressLine3 = Some("Line 3"),
+      addressLine4 = Some("Line 4"),
+      postalCode = Some("AA1 1AA"),
+      countryCode = "GB"
+    ))
+  )
+
   val payeSttSubscriptionFullJourney: SubscriptionJourney = ctSaSubscriptionFullJourney.copy(
     useCustomBusinessName = None,
     businessNameAnswer = None,
     contactName = Some("My Name")
   )
 
-  def subscriptionFullJourney(agentRegime: AgentRegime): SubscriptionJourney =
-    agentRegime match {
-      case CT | SA => ctSaSubscriptionFullJourney
-      case PAYE | STT => payeSttSubscriptionFullJourney
+  val payeSttSubscriptionFullCustomJourney: SubscriptionJourney = ctSaSubscriptionFullCustomJourney.copy(
+    useCustomBusinessName = None,
+    businessNameAnswer = None,
+    contactName = Some("My Name")
+  )
+
+  def subscriptionFullJourney(
+    agentRegime: AgentRegime,
+    customAnswers: Boolean = false
+  ): SubscriptionJourney =
+    (agentRegime, customAnswers) match {
+      case (CT | SA, false) => ctSaSubscriptionFullJourney
+      case (PAYE | STT, false) => payeSttSubscriptionFullJourney
+      case (CT | SA, true) => ctSaSubscriptionFullCustomJourney
+      case (PAYE | STT, true) => payeSttSubscriptionFullCustomJourney
     }
 
   def completeString(

@@ -18,23 +18,23 @@ package uk.gov.hmrc.agentservicesaccount.controllers.subscriptions
 
 import play.api.i18n.I18nSupport
 import play.api.i18n.Lang
-import play.api.libs.json._
-import play.api.mvc._
+import play.api.libs.json.*
+import play.api.mvc.*
 import uk.gov.hmrc.agentservicesaccount.actions.Actions
 import uk.gov.hmrc.agentservicesaccount.config.AppConfig
 import uk.gov.hmrc.agentservicesaccount.connectors.AddressLookupConnector
-import uk.gov.hmrc.agentservicesaccount.controllers._
+import uk.gov.hmrc.agentservicesaccount.controllers.*
 import uk.gov.hmrc.agentservicesaccount.controllers.subscriptions.util.NextPageSelector.addressLookupFinish
 import uk.gov.hmrc.agentservicesaccount.controllers.subscriptions.util.NextPageSelector.getNextPage
+import uk.gov.hmrc.agentservicesaccount.forms.subscriptions.ChangeSubscriptionAddressForm.maxLineLengths
 import uk.gov.hmrc.agentservicesaccount.models.BusinessAddress
-import uk.gov.hmrc.agentservicesaccount.models.addresslookup._
+import uk.gov.hmrc.agentservicesaccount.models.addresslookup.*
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime
-import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.PAYE
 import uk.gov.hmrc.agentservicesaccount.services.SessionCacheService
 import uk.gov.hmrc.agentservicesaccount.utils.RequestAwareLogging
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendController
 
-import javax.inject._
+import javax.inject.*
 import scala.concurrent.ExecutionContext
 import scala.concurrent.Future
 
@@ -98,15 +98,22 @@ with RequestAwareLogging {
       addressLine2 = Some(true),
       addressLine3 = Some(true),
       town = Some(false),
-      postcode = None
+      postcode =
+        if (agentRegime.ukOnly)
+          Some(true)
+        else
+          None
     )
 
+    val MIN_POSSIBLE_ALF_MAX_LENGTH = 35
+    val maxLineLengthsForAgentRegime: List[Int] = maxLineLengths(agentRegime)
+
     val manualAddressEntryConfig = ManualAddressEntryConfig(
-//      NOTE: 35 is min max length value that you can set with ALF. Our API requires 28 for lines1,2,3 and 18 for town
-      line1MaxLength = Some(35),
-      line2MaxLength = Some(35),
-      line3MaxLength = Some(35),
-      townMaxLength = Some(35),
+//      NOTE: 35 is min max length value that you can set with ALF. Our API for CT/SA requires 28 for lines1,2,3 and 18 for town
+      line1MaxLength = Some(Math.max(MIN_POSSIBLE_ALF_MAX_LENGTH, maxLineLengthsForAgentRegime(0))),
+      line2MaxLength = Some(Math.max(MIN_POSSIBLE_ALF_MAX_LENGTH, maxLineLengthsForAgentRegime(1))),
+      line3MaxLength = Some(Math.max(MIN_POSSIBLE_ALF_MAX_LENGTH, maxLineLengthsForAgentRegime(2))),
+      townMaxLength = Some(Math.max(MIN_POSSIBLE_ALF_MAX_LENGTH, maxLineLengthsForAgentRegime(3))),
       mandatoryFields = Some(mandatoryFieldsConfig),
       showOrganisationName = Some(false)
     )
@@ -115,7 +122,7 @@ with RequestAwareLogging {
       options = JourneyOptions(
         continueUrl = continueUrl,
         manualAddressEntryConfig = Some(manualAddressEntryConfig),
-        ukMode = Some(agentRegime == PAYE)
+        ukMode = Some(agentRegime.ukOnly)
       ),
       version = 2,
       labels = Some(JourneyLabels(

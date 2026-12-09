@@ -17,11 +17,11 @@
 package uk.gov.hmrc.agentservicesaccount.models.subscriptions
 
 import uk.gov.hmrc.agentservicesaccount.models.BusinessAddress
-import uk.gov.hmrc.agentservicesaccount.models.PostCode
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.CT
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.PAYE
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.SA
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.STT
+import uk.gov.hmrc.agentservicesaccount.utils.PostcodeNormaliser
 
 case class SubscriptionCyaData(
   name: String,
@@ -46,7 +46,18 @@ case class SubscriptionCyaData(
       line2 = address.addressLine2.getOrElse(""),
       line3 = address.addressLine3,
       line4 = line4,
-      postCode = address.postalCode.map(PostCode.normalise)
+      postCode = address.postalCode.map(PostcodeNormaliser.normalise)
+    )
+    asaDetailsAgencyAddress
+  }
+
+  private def toSttSubscriptionAddress(address: BusinessAddress): SubscriptionAddress = {
+    val asaDetailsAgencyAddress = SubscriptionAddress(
+      line1 = address.addressLine1,
+      line2 = address.addressLine2.getOrElse(""),
+      line3 = address.combinedLine3And4,
+      line4 = None,
+      postCode = address.postalCode.map(PostcodeNormaliser.normalise)
     )
     asaDetailsAgencyAddress
   }
@@ -95,7 +106,7 @@ case class SubscriptionCyaData(
     )
   }
 
-  // TODO: 12412 Implement correctly for STT
+  // TODO: 12793 Implement correctly for STT
   private def toSttSubscriptionRequest(
     asaAgentName: String,
     isWelsh: Boolean

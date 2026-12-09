@@ -14,28 +14,9 @@
  * limitations under the License.
  */
 
-package uk.gov.hmrc.agentservicesaccount.models
+package uk.gov.hmrc.agentservicesaccount.utils
 
-import play.api.data.Mapping
-import uk.gov.hmrc.agentservicesaccount.forms.CommonValidators.trimmedText
-import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime
-
-object PostCode {
-
-  private val ValidPostcodeRegex = """^[A-Z]{1,2}[0-9][0-9A-Z]?\s?[0-9][A-Z]{2}$|BFPO\s?[0-9]{1,5}$""".r
-
-  /** Validation for forms using a [[PostCode]]
-    *
-    * @param agentRegime
-    *   the agent tax regime used to scope the error message keys (e.g. `asa.agent-regime.paye.error.postcode`)
-    * @return
-    *   a valid postcode
-    */
-  def mapping(agentRegime: AgentRegime): Mapping[String] =
-    val postCodeKey = s"${agentRegime.msgPrefix}.error.postcode"
-    trimmedText
-      .verifying(s"$postCodeKey.required", _.nonEmpty)
-      .verifying(s"$postCodeKey.invalid", ValidPostcodeRegex.matches)
+object PostcodeNormaliser {
 
   /** Format a postcode to the standard format (e.g. `SW1A 1AA`).
     *

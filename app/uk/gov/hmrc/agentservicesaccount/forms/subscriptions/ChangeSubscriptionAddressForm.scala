@@ -20,8 +20,11 @@ import play.api.data.Form
 import play.api.data.Forms.*
 import uk.gov.hmrc.agentservicesaccount.forms.CommonValidators.trimmedText
 import uk.gov.hmrc.agentservicesaccount.models.BusinessAddress
-import uk.gov.hmrc.agentservicesaccount.models.PostCode
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime
+import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.CT
+import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.PAYE
+import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.SA
+import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.STT
 
 object ChangeSubscriptionAddressForm {
 
@@ -32,100 +35,99 @@ object ChangeSubscriptionAddressForm {
   val postcodeKey = "postcode"
   val countryCodeKey = "countryCode"
 
-  def lineRegex(agentRegime: AgentRegime): String =
-    if (agentRegime == AgentRegime.PAYE)
+  private def lineRegex(agentRegime: AgentRegime): String =
+    if (agentRegime == PAYE)
       "^[a-zA-Z0-9 .,()!@-]*$"
     else
       "^[a-zA-Z0-9 ()&‘/,.-]*$"
+
+  private val PAYE_MAX_LINE_LENGTH = 35
+  private val CT_SA_MAX_LINE_LENGTH = 28
+  private val CT_SA_MAX_LINE_4_LENGTH = 18
+  private val STT_MAX_LINE_1_LENGTH = 60
+  private val STT_MAX_LINE_LENGTH = 40
 
   def maxLen(
     agentRegime: AgentRegime,
     row: Int
   ): Int =
-    if (agentRegime == AgentRegime.PAYE)
-      35
-    else if (row == 4)
-      18
-    else
-      28
+    agentRegime match
+      case PAYE => PAYE_MAX_LINE_LENGTH
+      case CT | SA =>
+        row match
+          case 4 => CT_SA_MAX_LINE_4_LENGTH
+          case _ => CT_SA_MAX_LINE_LENGTH
+      case STT =>
+        row match
+          case 1 => STT_MAX_LINE_1_LENGTH
+          case 4 => 0
+          case _ => STT_MAX_LINE_LENGTH
+
+  def maxLineLengths(agentRegime: AgentRegime): List[Int] = (1 to 4).map(maxLen(agentRegime, _)).toList
 
   private def lineMapping(
     agentRegime: AgentRegime,
     row: Int
-  ) = {
+  ) =
     trimmedText
-      .verifying(s"${agentRegime.msgPrefix}.error.addressLine$row.required", _.nonEmpty)
-      .verifying(s"${agentRegime.msgPrefix}.error.addressLine$row.length", _.length <= maxLen(agentRegime, row))
-      .verifying(s"${agentRegime.msgPrefix}.error.addressLine$row.invalid", _.matches(lineRegex(agentRegime)))
+      .verifying(s"${agentRegime.msgPrefix}.change-address.error.addressLine$row.required", _.nonEmpty)
+      .verifying(s"${agentRegime.msgPrefix}.change-address.error.addressLine$row.length", _.length <= maxLen(agentRegime, row))
+      .verifying(s"${agentRegime.msgPrefix}.change-address.error.addressLine$row.invalid", _.matches(lineRegex(agentRegime)))
+
+  private[subscriptions] def postcodeMapping(agentRegime: AgentRegime) = {
+    val postcodeRegex = """^[A-Z]{1,2}[0-9][0-9A-Z]?\s?[0-9][A-Z]{2}$|BFPO\s?[0-9]{1,5}$""".r
+    trimmedText
+      .verifying(s"${agentRegime.msgPrefix}.change-address.error.postcode.required", _.nonEmpty)
+      .verifying(s"${agentRegime.msgPrefix}.change-address.error.postcode.invalid", postcodeRegex.matches)
   }
 
   private def countryCodeMapping(agentRegime: AgentRegime) = {
     trimmedText
-      .verifying(s"${agentRegime.msgPrefix}.error.country.required", _.nonEmpty)
-      .verifying(s"${agentRegime.msgPrefix}.error.country.required", _.length == 2)
+      .verifying(s"${agentRegime.msgPrefix}.change-address.error.country.required", _.nonEmpty)
+      .verifying(s"${agentRegime.msgPrefix}.change-address.error.country.required", _.length == 2)
   }
 
-  // To use when ALF returns a UK address that will not pass robotics validation
-  def ukForm(agentRegime: AgentRegime): Form[BusinessAddress] = Form(mapping(
-    line1Key -> lineMapping(agentRegime, 1),
-    line2Key -> lineMapping(agentRegime, 2),
-    line3Key -> optional(lineMapping(agentRegime, 3)),
-    line4Key -> optional(lineMapping(agentRegime, 4)),
-    postcodeKey -> PostCode.mapping(agentRegime)
-  )(
-    (
-      l1,
-      l2,
-      l3,
-      l4,
-      postcode
-    ) =>
-      BusinessAddress(
-        l1,
-        Some(l2),
-        l3,
-        l4,
-        Some(postcode),
-        countryCode = "GB"
-      )
-  )(address =>
-    Some((
-      address.addressLine1,
-      address.addressLine2.getOrElse(""),
-      address.addressLine3,
-      address.addressLine4,
-      address.postalCode.getOrElse("")
-    ))
-  ))
+  private def ukFormMapping(agentRegime: AgentRegime) =
+    mapping(
+      line1Key -> lineMapping(agentRegime, 1),
+      line2Key -> lineMapping(agentRegime, 2),
+      line3Key -> optional(lineMapping(agentRegime, 3)),
+      line4Key -> optional(lineMapping(agentRegime, 4)),
+      postcodeKey -> postcodeMapping(agentRegime)
+    )(BusinessAddress.ukFormApply)(BusinessAddress.ukFormUnapply)
 
-  // To use when ALF returns a non-UK address that will not pass robotics validation, or when the user chooses to edit a non-UK address from CYA
-  def nonUkForm(agentRegime: AgentRegime): Form[BusinessAddress] = Form(mapping(
-    line1Key -> lineMapping(agentRegime, 1),
-    line2Key -> lineMapping(agentRegime, 2),
-    line3Key -> lineMapping(agentRegime, 3),
-    countryCodeKey -> countryCodeMapping(agentRegime)
-  )(
-    (
-      l1,
-      l2,
-      l3,
-      countryCode
-    ) =>
-      BusinessAddress(
-        l1,
-        Some(l2),
-        Some(l3),
-        None,
-        None,
-        countryCode
-      )
-  )(address =>
-    Some((
-      address.addressLine1,
-      address.addressLine2.getOrElse(""),
-      address.addressLine3.getOrElse(""),
-      address.countryCode
-    ))
-  ))
+  private def nonUkFormMapping(agentRegime: AgentRegime) =
+    mapping(
+      line1Key -> lineMapping(agentRegime, 1),
+      line2Key -> lineMapping(agentRegime, 2),
+      line3Key -> lineMapping(agentRegime, 3),
+      countryCodeKey -> countryCodeMapping(agentRegime)
+    )(BusinessAddress.nonUkFormApply)(BusinessAddress.nonUkFormUnapply)
+
+  // To use when the user chooses to edit a UK address from CYA
+  def ukForm(agentRegime: AgentRegime): Form[BusinessAddress] = Form(ukFormMapping(agentRegime))
+
+  // To use when the user chooses to edit a non-UK address from CYA
+  def nonUkForm(agentRegime: AgentRegime): Form[BusinessAddress] = Form(nonUkFormMapping(agentRegime))
+
+  private def simpleFormFold(form: Form[BusinessAddress]): Boolean = form.fold(_ => false, _ => true)
+
+  // To use when ALF (or agency details) returns a UK address that will not pass submission validation
+  def checkUkAddressValid(
+    address: BusinessAddress,
+    agentRegime: AgentRegime
+  ): Boolean = {
+    val form = Form(ukFormMapping(agentRegime)).bind(address.toChangeSubscriptionAddressFormMapping)
+    simpleFormFold(form)
+  }
+
+  // To use when ALF (or agency details) returns a non-UK address that will not pass submission validation
+  def checkNonUkAddressValid(
+    address: BusinessAddress,
+    agentRegime: AgentRegime
+  ): Boolean = {
+    val form = Form(nonUkFormMapping(agentRegime)).bind(address.toChangeSubscriptionAddressFormMapping)
+    simpleFormFold(form)
+  }
 
 }

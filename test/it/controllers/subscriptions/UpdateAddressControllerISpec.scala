@@ -30,6 +30,7 @@ import uk.gov.hmrc.agentservicesaccount.models.BusinessAddress
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.CT
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.PAYE
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.SA
+import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.STT
 import uk.gov.hmrc.agentservicesaccount.repository.SessionCacheRepository
 
 class UpdateAddressControllerISpec
@@ -37,8 +38,12 @@ extends ComponentBaseISpec {
 
   private val repo = inject[SessionCacheRepository]
 
-//  TODO: 12412 Add STT when implemented
-  private val agentRegimes = List(CT, PAYE, SA)
+  private val agentRegimes = List(
+    CT,
+    PAYE,
+    SA,
+    STT
+  )
 
   private val changeRouteCases = List(
     ("address-change", "change-address.title"),
@@ -59,7 +64,7 @@ extends ComponentBaseISpec {
     addressLine2 = Some("123456789012345678901234567890"),
     addressLine3 = None,
     addressLine4 = None,
-    postalCode = None, // Required for PAYE
+    postalCode = None, // Required for PAYE/STT
     countryCode = "GB"
   )
 
