@@ -117,6 +117,7 @@ object SaSubscriptionRequest {
 }
 
 case class SttSubscriptionRequest(
+  agentName: String,
   contactName: String,
   phoneNumber: Option[String],
   emailAddress: Option[String],
@@ -124,11 +125,7 @@ case class SttSubscriptionRequest(
   isWelsh: Boolean
 )
 extends SubscriptionRequest {
-
-  //  TODO: 12793 agentName default to ASA Agent Name getOrElse ""
-  val agentName: String = "N/A"
   val isAbroad: Boolean = false // Unused value for STT as address is always UK
-
 }
 
 object SttSubscriptionRequest {

@@ -107,9 +107,11 @@ case class SubscriptionCyaData(
   }
 
   private def toSttSubscriptionRequest(
+    asaAgentNameOpt: Option[String],
     isWelsh: Boolean
   ): SttSubscriptionRequest = {
     SttSubscriptionRequest(
+      agentName = asaAgentNameOpt.getOrElse(""),
       contactName = name,
       phoneNumber = Some(subscriptionRequestPhoneNumber),
       emailAddress = Some(email),
@@ -126,9 +128,7 @@ case class SubscriptionCyaData(
   ): Option[SubscriptionRequest] = {
     (agentRegime, address.countryCode != "GB", countryNameOpt, asaAgentNameOpt) match {
       case (PAYE, false, None, Some(asaAgentName)) => Some(toPayeSubscriptionRequest(asaAgentName, isWelsh))
-      // TODO: 12793 Do we need to care about asaAgentName??
-      //  TODO: 12793 agentName default to ASA Agent Name getOrElse ""
-      case (STT, false, None, Some(asaAgentName)) => Some(toSttSubscriptionRequest(isWelsh))
+      case (STT, false, None, _) => Some(toSttSubscriptionRequest(asaAgentNameOpt, isWelsh))
       case (CT, _, Some(countryName), None) => Some(toCtSubscriptionRequest(countryName, isWelsh))
       case (SA, _, Some(countryName), None) => Some(toSaSubscriptionRequest(countryName, isWelsh))
       case (_, _, _, _) => None
