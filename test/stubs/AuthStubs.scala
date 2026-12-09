@@ -148,4 +148,23 @@ trait AuthStubs {
     this
   }
 
+  def givenAuthorisedWithStride() = {
+    stubFor(post(urlEqualTo("/auth/authorise"))
+      .willReturn(
+        aResponse()
+          .withStatus(200)
+          .withHeader("Content-Type", "application/json")
+          .withBody(
+            // language=JSON
+            s"""
+               |{
+               |  "authorise": [
+               |    { "authProviders": ["PrivilegedApplication"] }
+               |  ]
+               |}
+           """.stripMargin
+          )
+      ))
+  }
+
 }

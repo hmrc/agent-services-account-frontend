@@ -16,8 +16,9 @@
 
 package stubs
 
-import com.github.tomakehurst.wiremock.client.WireMock._
+import com.github.tomakehurst.wiremock.client.WireMock.*
 import com.github.tomakehurst.wiremock.stubbing.StubMapping
+import play.api.test.Helpers.OK
 
 object ObjectStoreStubs {
 
@@ -41,4 +42,50 @@ object ObjectStoreStubs {
         )
     )
   }
+
+  def givenObjectStoreGetObjectsSucceeds(
+    downloadUrl: String,
+    objectSummaries: String
+  ): StubMapping = {
+    stubFor(
+      get(urlMatching(s"/object-store/list/agent-services-account-frontend/$downloadUrl"))
+        .willReturn(
+          aResponse()
+            .withStatus(OK)
+            .withHeader("Content-Type", "application/json")
+            .withBody(s"""{"objectSummaries": [$objectSummaries]}""")
+        )
+    )
+  }
+
+  def givenObjectStoreGetObjectSucceeds(
+    fileReference: String,
+    fileName: String,
+    fileContents: String
+  ): StubMapping =
+    stubFor(
+      get(urlEqualTo(s"/object-store/object/agent-services-account-frontend/$fileReference/$fileName"))
+        .willReturn(
+          aResponse()
+            .withStatus(OK)
+            .withHeader("Content-Type", "application/pdf")
+            .withHeader("Content-Length", fileContents.length.toString)
+            .withHeader("Content-MD5", "test-md5")
+            .withHeader("Last-Modified", "Thu, 01 Jan 2026 00:00:00 GMT")
+            .withBody(fileContents)
+        )
+    )
+
+  def givenPresignedUrlSucceeds(downloadUrl: String): StubMapping = {
+    stubFor(
+      post(urlEqualTo("/object-store/ops/presigned-url"))
+        .willReturn(
+          aResponse()
+            .withStatus(OK)
+            .withHeader("Content-Type", "application/json")
+            .withBody(s"""{"downloadUrl":"$downloadUrl","contentLength":1234,"contentMD5":"test-md5"}""")
+        )
+    )
+  }
+
 }

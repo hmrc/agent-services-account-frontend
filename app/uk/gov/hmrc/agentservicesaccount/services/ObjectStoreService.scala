@@ -16,16 +16,22 @@
 
 package uk.gov.hmrc.agentservicesaccount.services
 
+import org.apache.pekko.NotUsed
+import org.apache.pekko.stream.scaladsl.Source
+import org.apache.pekko.util.ByteString
 import play.api.Logging
 import play.api.mvc.RequestHeader
 import uk.gov.hmrc.agentservicesaccount.config.AppConfig
 import uk.gov.hmrc.agentservicesaccount.models.upscan.UpscanSuccess
+import uk.gov.hmrc.agentservicesaccount.utils.RequestSupport.hc
+import uk.gov.hmrc.http.HeaderCarrier
+import uk.gov.hmrc.http.StringContextOps
+import uk.gov.hmrc.objectstore
 import uk.gov.hmrc.objectstore.client.Path
 import uk.gov.hmrc.objectstore.client.RetentionPeriod
 import uk.gov.hmrc.objectstore.client.Sha256Checksum
 import uk.gov.hmrc.objectstore.client.play.PlayObjectStoreClient
-import uk.gov.hmrc.agentservicesaccount.utils.RequestSupport.hc
-import uk.gov.hmrc.http.StringContextOps
+import uk.gov.hmrc.objectstore.client.play.Implicits.*
 
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -40,6 +46,8 @@ class ObjectStoreService @Inject() (
 extends Logging {
 
   private def rootDirectory(reference: String) = Path.Directory(s"/$reference")
+
+  private type FileStream = objectstore.client.Object[Source[ByteString, NotUsed]]
 
   def deleteObject(oldReference: String)(implicit request: RequestHeader): Future[Unit] =
     (for {
@@ -76,5 +84,19 @@ extends Logging {
     )
       .map(_.location)
   }
+
+  def getEvidenceFile(fileReference: String)(using request: HeaderCarrier): Future[Option[FileStream]] =
+    for
+      objects <- playObjectStoreClient.listObjects(
+        Path.Directory(fileReference),
+        owner = appConfig.objectStoreOwner
+      )
+      url <-
+        objects.objectSummaries.headOption match
+          case Some(objectListing) =>
+            val path = Path.Directory(fileReference).file(objectListing.location.fileName)
+            playObjectStoreClient.getObject(path, owner = appConfig.objectStoreOwner)
+          case None => Future.successful(None)
+    yield url
 
 }
