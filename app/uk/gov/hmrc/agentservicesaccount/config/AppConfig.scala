@@ -259,4 +259,7 @@ extends Logging {
   val internalAuthBaseUrl: String = servicesConfig.baseUrl("internal-auth")
   val internalAuthToken: String = servicesConfig.getString("internal-auth.token")
 
+  val strideRoleAmls: String = getString("stride.roles.amls")
+  val strideRoleSmu: String = getString("stride.roles.smu")
+
 }

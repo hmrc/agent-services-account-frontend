@@ -16,8 +16,9 @@
 
 package stubs
 
-import com.github.tomakehurst.wiremock.client.WireMock._
+import com.github.tomakehurst.wiremock.client.WireMock.*
 import com.github.tomakehurst.wiremock.stubbing.StubMapping
+import play.api.test.Helpers.OK
 
 object ObjectStoreStubs {
 
@@ -41,4 +42,32 @@ object ObjectStoreStubs {
         )
     )
   }
+
+  def givenObjectStoreGetObjectsSucceeds(
+    downloadUrl: String,
+    objectSummaries: String
+  ): StubMapping = {
+    stubFor(
+      get(urlMatching(s"/object-store/list/agent-services-account-frontend/$downloadUrl"))
+        .willReturn(
+          aResponse()
+            .withStatus(OK)
+            .withHeader("Content-Type", "application/json")
+            .withBody(s"""{"objectSummaries": [$objectSummaries]}""")
+        )
+    )
+  }
+
+  def givenPresignedUrlSucceeds(downloadUrl: String): StubMapping = {
+    stubFor(
+      post(urlEqualTo("/object-store/ops/presigned-url"))
+        .willReturn(
+          aResponse()
+            .withStatus(OK)
+            .withHeader("Content-Type", "application/json")
+            .withBody(s"""{"downloadUrl":"$downloadUrl","contentLength":1234,"contentMD5":"test-md5"}""")
+        )
+    )
+  }
+
 }

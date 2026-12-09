@@ -39,6 +39,8 @@ lazy val root = (project in file("."))
   )
   .settings(
     Test / parallelExecution := false,
+    // Keep per-test-app AHC event loops small on high-core hosts to avoid selector exhaustion.
+    Test / javaOptions += "-XX:ActiveProcessorCount=2",
     Test / logBuffered := false,
     Compile / scalafmtOnCompile := true,
     Test / scalafmtOnCompile := true,

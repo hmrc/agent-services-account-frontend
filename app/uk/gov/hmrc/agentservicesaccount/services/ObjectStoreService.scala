@@ -19,8 +19,10 @@ package uk.gov.hmrc.agentservicesaccount.services
 import play.api.Logging
 import play.api.mvc.RequestHeader
 import uk.gov.hmrc.agentservicesaccount.config.AppConfig
+import uk.gov.hmrc.agentservicesaccount.models.upscan.FileUploadReference
 import uk.gov.hmrc.agentservicesaccount.models.upscan.UpscanSuccess
 import uk.gov.hmrc.objectstore.client.Path
+import uk.gov.hmrc.objectstore.client.PresignedDownloadUrl
 import uk.gov.hmrc.objectstore.client.RetentionPeriod
 import uk.gov.hmrc.objectstore.client.Sha256Checksum
 import uk.gov.hmrc.objectstore.client.play.PlayObjectStoreClient
@@ -76,5 +78,19 @@ extends Logging {
     )
       .map(_.location)
   }
+
+  def getEvidenceDownloadUrl(fileReference: String)(using request: RequestHeader): Future[Option[PresignedDownloadUrl]] =
+    for
+      objects <- playObjectStoreClient.listObjects(
+        path = rootDirectory(fileReference),
+        owner = appConfig.objectStoreOwner
+      )
+      url <-
+        objects.objectSummaries.headOption match
+          case Some(objectListing) =>
+            val path = rootDirectory(fileReference).file(objectListing.location.fileName)
+            playObjectStoreClient.presignedDownloadUrl(path, owner = appConfig.objectStoreOwner).map(Some(_))
+          case None => Future.successful(None)
+    yield url
 
 }
