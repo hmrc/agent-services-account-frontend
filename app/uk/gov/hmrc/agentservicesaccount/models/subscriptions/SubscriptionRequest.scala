@@ -21,8 +21,6 @@ import play.api.libs.json.Writes
 
 sealed trait SubscriptionRequest {
 
-//  TODO: 12793 Does agentName need to be Option[String] as STT does not need to send one??
-//  TOOD: 12793 Adds SttSubscriptionRequest
   val agentName: String
   val contactName: String
   val phoneNumber: Option[String]
@@ -113,6 +111,32 @@ object SaSubscriptionRequest {
       "emailAddress" -> request.emailAddress,
       "address" -> request.address,
       "isAbroad" -> request.isAbroad,
+      "isWelsh" -> request.isWelsh
+    )
+  }
+}
+
+case class SttSubscriptionRequest(
+  contactName: String,
+  phoneNumber: Option[String],
+  emailAddress: Option[String],
+  address: SubscriptionAddress,
+  isWelsh: Boolean
+)
+extends SubscriptionRequest {
+  //  TODO: 12793 Does agentName need to be Option[String] as STT does not need to send one??
+  val agentName: String = "N/A"
+  val isAbroad: Boolean = false // Unused value for STT as address is always UK
+}
+
+object SttSubscriptionRequest {
+  implicit val writes: Writes[SttSubscriptionRequest] = Writes { request =>
+    Json.obj(
+      "agentName" -> request.agentName,
+      "contactName" -> request.contactName,
+      "phoneNumber" -> request.phoneNumber,
+      "emailAddress" -> request.emailAddress,
+      "address" -> request.address,
       "isWelsh" -> request.isWelsh
     )
   }
