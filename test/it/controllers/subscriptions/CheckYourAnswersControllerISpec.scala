@@ -61,8 +61,12 @@ with ScalaFutures
 with IntegrationPatience
 with MockFactory {
 
-//  TODO: 12412 Add STT when implemented
-  private val agentRegimes = List(CT, PAYE, SA)
+  private val agentRegimes = List(
+    CT,
+    PAYE,
+    SA,
+    STT
+  )
 
   class TestSetup(agentRegime: AgentRegime) {
 
