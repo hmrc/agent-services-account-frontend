@@ -19,20 +19,14 @@ package uk.gov.hmrc.agentservicesaccount.services
 import play.api.Logging
 import play.api.mvc.RequestHeader
 import uk.gov.hmrc.agentservicesaccount.config.AppConfig
-import uk.gov.hmrc.agentservicesaccount.models.upscan.FileUploadReference
 import uk.gov.hmrc.agentservicesaccount.models.upscan.UpscanSuccess
-import uk.gov.hmrc.objectstore.client.Path
-import uk.gov.hmrc.objectstore.client.PresignedDownloadUrl
-import uk.gov.hmrc.objectstore.client.RetentionPeriod
-import uk.gov.hmrc.objectstore.client.Sha256Checksum
-import uk.gov.hmrc.objectstore.client.play.PlayObjectStoreClient
 import uk.gov.hmrc.agentservicesaccount.utils.RequestSupport.hc
 import uk.gov.hmrc.http.StringContextOps
+import uk.gov.hmrc.objectstore.client.{Path, PresignedDownloadUrl, RetentionPeriod, Sha256Checksum}
+import uk.gov.hmrc.objectstore.client.play.PlayObjectStoreClient
 
-import javax.inject.Inject
-import javax.inject.Singleton
-import scala.concurrent.ExecutionContext
-import scala.concurrent.Future
+import javax.inject.{Inject, Singleton}
+import scala.concurrent.{ExecutionContext, Future}
 
 @Singleton
 class ObjectStoreService @Inject() (
