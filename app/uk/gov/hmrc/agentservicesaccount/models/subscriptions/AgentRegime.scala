@@ -71,7 +71,6 @@ object AgentRegime {
 
     override def subscribesImmediately: Boolean = false
 
-
     override def ukOnly: Boolean = true
 
   }
@@ -81,7 +80,6 @@ object AgentRegime {
     override def msgPrefix: String = s"asa.agent-regime.${SA.toString.toLowerCase}"
 
     override def subscribesImmediately: Boolean = false
-
 
     override def ukOnly: Boolean = false
 
@@ -93,7 +91,6 @@ object AgentRegime {
 
     override def subscribesImmediately: Boolean = false
 
-
     override def ukOnly: Boolean = false
 
   }
@@ -103,7 +100,6 @@ object AgentRegime {
     override def msgPrefix: String = s"asa.agent-regime.${STT.toString.toLowerCase}"
 
     override def subscribesImmediately: Boolean = true
-
 
     override def ukOnly: Boolean = true
 

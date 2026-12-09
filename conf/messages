@@ -554,7 +554,6 @@ asa.agent-regime.stt.change-address.error.addressLine3.invalid=Enter an address 
 asa.agent-regime.stt.change-address.error.postcode.required=Enter a postcode
 asa.agent-regime.stt.change-address.error.postcode.invalid=Enter a postcode in the correct format
 
-asa.agent-regime.stt.confirmation.title=Application submitted
 asa.agent-regime.stt.confirmation.panel.body=Your agent code is {0}
 asa.agent-regime.stt.confirmation.p1=you can now <a class="govuk-link" href={0} target="_blank" rel="noreferrer noopener"> use your agent code to view or manage your client's Security Transfer Tax (opens in a new tab)</a>
 asa.agent-regime.stt.confirmation.p2=This code must be kept private. Only share it with people who genuinely need to know it.
