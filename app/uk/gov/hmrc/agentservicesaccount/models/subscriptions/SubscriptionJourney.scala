@@ -65,7 +65,7 @@ case class SubscriptionJourney(
     val addressComplete = answerComplete(useCustomAddress, addressAnswer) && addressValidForRegime(agentRegime)
     nameComplete && pnComplete && eaComplete && addressComplete
   }
-  
+
   def agencyEmailValidForRegime(agentRegime: AgentRegime): Boolean =
     (agentRegime, asaDetails.agencyEmail.map(_.length)) match
       case (CT | SA, Some(length)) if length > CT_SA_EMAIL_MAX_LENGTH => false
