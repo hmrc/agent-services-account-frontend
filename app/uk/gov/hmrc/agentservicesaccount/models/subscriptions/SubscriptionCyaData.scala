@@ -127,6 +127,7 @@ case class SubscriptionCyaData(
     (agentRegime, address.countryCode != "GB", countryNameOpt, asaAgentNameOpt) match {
       case (PAYE, false, None, Some(asaAgentName)) => Some(toPayeSubscriptionRequest(asaAgentName, isWelsh))
       // TODO: 12793 Do we need to care about asaAgentName??
+      //  TODO: 12793 agentName default to ASA Agent Name getOrElse ""
       case (STT, false, None, Some(asaAgentName)) => Some(toSttSubscriptionRequest(isWelsh))
       case (CT, _, Some(countryName), None) => Some(toCtSubscriptionRequest(countryName, isWelsh))
       case (SA, _, Some(countryName), None) => Some(toSaSubscriptionRequest(countryName, isWelsh))

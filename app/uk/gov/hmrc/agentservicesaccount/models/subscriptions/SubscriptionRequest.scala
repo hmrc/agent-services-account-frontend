@@ -125,7 +125,7 @@ case class SttSubscriptionRequest(
 )
 extends SubscriptionRequest {
 
-  //  TODO: 12793 Does agentName need to be Option[String] as STT does not need to send one??
+  //  TODO: 12793 agentName default to ASA Agent Name getOrElse ""
   val agentName: String = "N/A"
   val isAbroad: Boolean = false // Unused value for STT as address is always UK
 

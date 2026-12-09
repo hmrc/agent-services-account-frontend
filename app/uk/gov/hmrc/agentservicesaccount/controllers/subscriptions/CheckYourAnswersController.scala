@@ -180,36 +180,37 @@ with RequestAwareLogging {
     agentRegime: AgentRegime,
     isWelsh: Boolean
   ): Option[SubscriptionRequest] = {
-//    TODO: 12793 Implement for STT
-    if (agentRegime == PAYE) {
-      request.subscriptionJourney.asaDetails.agencyName.flatMap(asaAgencyName => {
-        val sanitised = SanitiseSubscriptionName.sanitise(asaAgencyName, agentRegime)
+    agentRegime match {
+      case PAYE =>
+        request.subscriptionJourney.asaDetails.agencyName.flatMap(asaAgencyName => {
+          val sanitised = SanitiseSubscriptionName.sanitise(asaAgencyName, agentRegime)
+          if (sanitised.removedCharacters.nonEmpty) {
+            logger.warn(s"[subscriptions][CheckYourAnswersController][onSubmit] - Remove invalid characters ${sanitised.removedCharacters.mkString} from ASA agency name for ARN ${request.agentInfo.arn.value} and agent regime $agentRegime")(
+              using request
+            )
+          }
+          data.toSubscriptionRequest(
+            agentRegime,
+            isWelsh,
+            asaAgentNameOpt = Some(sanitised.sanitisedName)
+          )
+        })
+      case CT | SA =>
+        //      TODO: 12793 Can i do sanitise only if data.name matches asaAgencyName?
+        val sanitised = SanitiseSubscriptionName.sanitise(data.name, agentRegime)
         if (sanitised.removedCharacters.nonEmpty) {
           logger.warn(s"[subscriptions][CheckYourAnswersController][onSubmit] - Remove invalid characters ${sanitised.removedCharacters.mkString} from ASA agency name for ARN ${request.agentInfo.arn.value} and agent regime $agentRegime")(
             using request
           )
         }
-        data.toSubscriptionRequest(
+        val dataWithSanitisedName = data.copy(name = sanitised.sanitisedName)
+        dataWithSanitisedName.toSubscriptionRequest(
           agentRegime,
           isWelsh,
-          asaAgentNameOpt = Some(sanitised.sanitisedName)
+          countryNameOpt = Some(countryResolver.countryName(dataWithSanitisedName.address.countryCode, checkLengthForSubmission = true))
         )
-      })
-    }
-    else {
-//      TODO: 12793 Make clear this is for CT/SA, can i do sanitise only if data.name matches asaAgencyName?
-      val sanitised = SanitiseSubscriptionName.sanitise(data.name, agentRegime)
-      if (sanitised.removedCharacters.nonEmpty) {
-        logger.warn(s"[subscriptions][CheckYourAnswersController][onSubmit] - Remove invalid characters ${sanitised.removedCharacters.mkString} from ASA agency name for ARN ${request.agentInfo.arn.value} and agent regime $agentRegime")(
-          using request
-        )
-      }
-      val dataWithSanitisedName = data.copy(name = sanitised.sanitisedName)
-      dataWithSanitisedName.toSubscriptionRequest(
-        agentRegime,
-        isWelsh,
-        countryNameOpt = Some(countryResolver.countryName(dataWithSanitisedName.address.countryCode, checkLengthForSubmission = true))
-      )
+      //    TODO: 12793 Implement for STT
+      case STT => None
     }
   }
 
