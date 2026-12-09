@@ -24,15 +24,15 @@
 
 @(agentRegime: AgentRegime, agentCode: String)(implicit request: RequestHeader, msgs: Messages, appConfig: AppConfig)
 
-@main(pageTitle = msgs("asa.agent-regime.confirmation.title"), showSecondaryNav = false) {
+@main(pageTitle = msgs("asa.agent-regime.confirmation-subscribed.title"), showSecondaryNav = false) {
     @govukPanel(
         Panel(
-            title = Text(msgs("asa.agent-regime.stt.confirmation.title")),
-            content = Text(msgs("asa.agent-regime.stt.confirmation.panel.body", agentCode))
+            title = Text(msgs("asa.agent-regime.confirmation-subscribed.title")),
+            content = Text(msgs(s"${agentRegime.msgPrefix}.confirmation.panel.body", agentCode))
         )
     )
     @h2("common.what.happens.next")
-    @p("asa.agent-regime.stt.confirmation.p1")
-    @p("asa.agent-regime.stt.confirmation.p2")
-    @a(key = "asa.agent-regime.stt.confirmation.link", href = s"${routes.AgentServicesController.root().url}")
+    @p(s"${agentRegime.msgPrefix}.confirmation.p1")
+    @p(s"${agentRegime.msgPrefix}.confirmation.p2")
+    @a(key = s"${agentRegime.msgPrefix}.confirmation.link", href = s"${routes.AgentServicesController.root().url}")
 }

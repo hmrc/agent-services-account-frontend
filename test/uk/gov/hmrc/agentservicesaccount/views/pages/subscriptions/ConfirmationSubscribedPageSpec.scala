@@ -18,21 +18,24 @@ package uk.gov.hmrc.agentservicesaccount.views.pages.subscriptions
 
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
+import org.scalactic.Prettifier.default
 import uk.gov.hmrc.agentservicesaccount.views.ViewBaseSpec
-import uk.gov.hmrc.agentservicesaccount.views.html.pages.subscriptions.confirmation_submitted
+import uk.gov.hmrc.agentservicesaccount.views.html.pages.subscriptions.confirmation_subscribed
+import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime
 
-class ConfirmationPageSpec
+class ConfirmationSubscribedPageSpec
 extends ViewBaseSpec {
 
-  private val view: confirmation_submitted = inject[confirmation_submitted]
+  private val view: confirmation_subscribed = inject[confirmation_subscribed]
 
-  private val heading = messages("asa.agent-regime.confirmation.title")
+  private val heading = messages("asa.agent-regime.confirmation-subscribed.title")
   private val title = s"$heading - Agent services account - GOV.UK"
+  private val agentRegimeStt = AgentRegime.STT
 
   "confirmation view" should {
 
     val doc: Document = Jsoup.parse(
-      view.apply()(
+      view.apply(agentRegimeStt, "AA0011")(
         fakeRequest,
         messages,
         appConfig
