@@ -192,7 +192,7 @@ asa.agent-regime.confirmation-submitted.return-home=Ewch yn ôl i hafan eich cyf
 
 # Submissions
 
-asa.agent-regime.confirmation-subscribed.title=Application submitted
+asa.agent-regime.confirmation-subscribed.title=Application submitted TODO add welsh translation
 
 # CT
 asa.agent-regime.ct.h2=Treth Gorfforaeth
@@ -554,7 +554,6 @@ asa.agent-regime.stt.change-address.error.addressLine3.invalid=Nodwch gyfeiriad 
 asa.agent-regime.stt.change-address.error.postcode.required=Nodwch god post
 asa.agent-regime.stt.change-address.error.postcode.invalid=Nodwch god post yn y fformat cywir
 
-asa.agent-regime.stt.confirmation.title=TODO Add welsh translation
 asa.agent-regime.stt.confirmation.panel.body=Eich cod asiant yw {0}
 asa.agent-regime.stt.confirmation.p1=TODO Add welsh translation
 asa.agent-regime.stt.confirmation.p2=Mae’n rhaid cadw’r cod hwn yn breifat. Rhannwch y cod gyda phobl sydd wir angen ei wybod yn unig.

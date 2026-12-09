@@ -56,16 +56,16 @@ extends ComponentBaseISpec {
 
         result.status shouldBe OK
         if (agentRegime.subscribesImmediately) {
-          result.body should include(messages("asa.agent-regime.confirmation-submitted.title"))
+          result.body should include(messages("asa.agent-regime.confirmation-subscribed.title"))
           result.body should include("Your agent code is ABC123")
           result.body should include(messages(s"${agentRegime.msgPrefix}.confirmation.p1"))
         }
         else {
-          result.body should include(messages("asa.agent-regime.confirmation-subscribed.title"))
-          result.body should include(messages("asa.agent-regime.confirmation.panel.body"))
-          result.body should include(messages("asa.agent-regime.confirmation.p1"))
-          result.body should include(messages("asa.agent-regime.confirmation.p2"))
-          result.body should include(messages("asa.agent-regime.confirmation.p3"))
+          result.body should include(messages("asa.agent-regime.confirmation-submitted.title"))
+          result.body should include(messages("asa.agent-regime.confirmation-submitted.panel.body"))
+          result.body should include(messages("asa.agent-regime.confirmation-submitted.p1"))
+          result.body should include(messages("asa.agent-regime.confirmation-submitted.p2"))
+          result.body should include(messages("asa.agent-regime.confirmation-submitted.p3"))
         }
       }
 
