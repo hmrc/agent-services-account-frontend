@@ -16,6 +16,9 @@
 
 package uk.gov.hmrc.agentservicesaccount.services
 
+import org.apache.pekko.NotUsed
+import org.apache.pekko.stream.scaladsl.Source
+import org.apache.pekko.util.ByteString
 import org.mockito.ArgumentMatchersSugar
 import org.mockito.IdiomaticMockito
 import org.scalatest.concurrent.ScalaFutures.convertScalaFuture
@@ -25,16 +28,19 @@ import play.api.test.FakeRequest
 import uk.gov.hmrc.agentservicesaccount.config.AppConfig
 import uk.gov.hmrc.agentservicesaccount.models.upscan.FileUploadReference
 import uk.gov.hmrc.agentservicesaccount.models.upscan.UpscanSuccess
+import uk.gov.hmrc.agentservicesaccount.utils.RequestSupport.hc
 import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.objectstore.client.Md5Hash
 import uk.gov.hmrc.objectstore.client.ObjectListing
+import uk.gov.hmrc.objectstore.client.ObjectMetadata
 import uk.gov.hmrc.objectstore.client.ObjectSummary
 import uk.gov.hmrc.objectstore.client.ObjectSummaryWithMd5
 import uk.gov.hmrc.objectstore.client.Path
-import uk.gov.hmrc.objectstore.client.PresignedDownloadUrl
 import uk.gov.hmrc.objectstore.client.RetentionPeriod
 import uk.gov.hmrc.objectstore.client.Sha256Checksum
+import uk.gov.hmrc.objectstore.client.http.ObjectStoreContentRead
 import uk.gov.hmrc.objectstore.client.play.PlayObjectStoreClient
+import uk.gov.hmrc.objectstore.client.play.ResBody
 
 import java.net.URL
 import java.time.Instant
@@ -54,11 +60,13 @@ with ArgumentMatchersSugar {
   private val fileReference = "evidence-reference"
 
   trait Setup {
+
     val objectStoreClient: PlayObjectStoreClient = mock[PlayObjectStoreClient]
     val appConfig: AppConfig = mock[AppConfig]
     appConfig.objectStoreOwner returns owner
 
     val service = new ObjectStoreService(objectStoreClient, appConfig)
+
   }
 
   "transferFileToObjectStore" should {
@@ -86,35 +94,68 @@ with ArgumentMatchersSugar {
         Some(Sha256Checksum.fromHex(checksum)),
         owner
       )(*[HeaderCarrier]) returns Future.successful(
-        ObjectSummaryWithMd5(storedPath, 1234L, Md5Hash("hash"), timestamp)
+        ObjectSummaryWithMd5(
+          storedPath,
+          1234L,
+          Md5Hash("hash"),
+          timestamp
+        )
       )
 
       service.transferFileToObjectStore(upload).futureValue mustBe storedPath
     }
   }
 
-  "getEvidenceDownloadUrl" should {
+  "getEvidenceFile" should {
     "return None when no evidence file is found" in new Setup {
-      objectStoreClient.listObjects(Path.Directory(s"/$fileReference"), owner)(*[HeaderCarrier]) returns Future.successful(ObjectListing(Nil))
+      objectStoreClient.listObjects(Path.Directory(fileReference), owner)(*[HeaderCarrier]) returns
+        Future.successful(ObjectListing(Nil))
 
-      service.getEvidenceDownloadUrl(fileReference).futureValue mustBe None
+      service.getEvidenceFile(fileReference).futureValue mustBe None
     }
 
-    "return a presigned URL for the evidence file" in new Setup {
-      val filePath = Path.File(Path.Directory(s"$owner/$fileReference"), "evidence.pdf")
-      val expectedPresignedPath = Path.File(Path.Directory(s"/$fileReference"), "evidence.pdf")
-      val presignedUrl = PresignedDownloadUrl(
-        new URL("https://object-store.example/download"),
-        1234L,
-        Md5Hash("hash")
+    "return the first evidence file and request it from the evidence directory" in new Setup {
+      val fileName = "evidence.pdf"
+      val expectedPath = Path.File(Path.Directory(fileReference), fileName)
+      val storedPath = Path.File(Path.Directory(s"$owner/$fileReference"), fileName)
+      val contentBytes = ByteString("evidence file contents")
+      val content = Source.single(contentBytes)
+      val evidenceFile = uk.gov.hmrc.objectstore.client.Object(
+        storedPath,
+        content,
+        ObjectMetadata(
+          contentType = "application/pdf",
+          contentLength = contentBytes.length.toLong,
+          contentMd5 = Md5Hash("hash"),
+          lastModified = timestamp,
+          userMetadata = Map.empty
+        )
       )
 
-      objectStoreClient.listObjects(Path.Directory(s"/$fileReference"), owner)(*[HeaderCarrier]) returns Future.successful(
-        ObjectListing(List(ObjectSummary(filePath, 1234L, timestamp)))
+      objectStoreClient.listObjects(Path.Directory(fileReference), owner)(*[HeaderCarrier]) returns Future.successful(
+        ObjectListing(List(
+          ObjectSummary(
+            storedPath,
+            contentBytes.length.toLong,
+            timestamp
+          ),
+          ObjectSummary(
+            Path.File(Path.Directory(s"$owner/$fileReference"), "supporting-document.pdf"),
+            100L,
+            timestamp
+          )
+        ))
       )
-      objectStoreClient.presignedDownloadUrl(expectedPresignedPath, owner)(*[HeaderCarrier]) returns Future.successful(presignedUrl)
+      objectStoreClient.getObject(expectedPath, owner)(
+        *[ObjectStoreContentRead[
+          Future,
+          ResBody,
+          Source[ByteString, NotUsed]
+        ]],
+        *[HeaderCarrier]
+      ) returns Future.successful(Some(evidenceFile))
 
-      service.getEvidenceDownloadUrl(fileReference).futureValue mustBe Some(presignedUrl)
+      service.getEvidenceFile(fileReference).futureValue mustBe Some(evidenceFile)
     }
   }
 
@@ -126,13 +167,22 @@ with ArgumentMatchersSugar {
       objectStoreClient.listObjects(Path.Directory(s"/$fileReference"), owner)(*[HeaderCarrier]) returns Future.successful(
         ObjectListing(
           List(
-            ObjectSummary(firstObject, 1234L, timestamp),
-            ObjectSummary(secondObject, 5678L, timestamp)
+            ObjectSummary(
+              firstObject,
+              1234L,
+              timestamp
+            ),
+            ObjectSummary(
+              secondObject,
+              5678L,
+              timestamp
+            )
           )
         )
       )
       objectStoreClient.deleteObject(Path.File(Path.Directory(s"/$fileReference"), "evidence.pdf"), owner)(*[HeaderCarrier]) returns Future.successful(())
-      objectStoreClient.deleteObject(Path.File(Path.Directory(s"/$fileReference"), "supporting-document.pdf"), owner)(*[HeaderCarrier]) returns Future.successful(())
+      objectStoreClient.deleteObject(Path.File(Path.Directory(s"/$fileReference"), "supporting-document.pdf"), owner)(*[HeaderCarrier]) returns
+        Future.successful(())
 
       service.deleteObject(fileReference).futureValue mustBe (())
       objectStoreClient.deleteObject(Path.File(Path.Directory(s"/$fileReference"), "evidence.pdf"), owner)(*[HeaderCarrier]) wasCalled once
@@ -140,9 +190,11 @@ with ArgumentMatchersSugar {
     }
 
     "complete without failing when listing the evidence directory fails" in new Setup {
-      objectStoreClient.listObjects(Path.Directory(s"/$fileReference"), owner)(*[HeaderCarrier]) returns Future.failed(new RuntimeException("Object Store unavailable"))
+      objectStoreClient.listObjects(Path.Directory(s"/$fileReference"), owner)(*[HeaderCarrier]) returns
+        Future.failed(new RuntimeException("Object Store unavailable"))
 
       service.deleteObject(fileReference).futureValue mustBe (())
     }
   }
+
 }

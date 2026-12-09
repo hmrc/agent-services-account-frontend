@@ -2,3 +2,4 @@
 
 +nocsrf
 POST        /upscan-callback        @uk.gov.hmrc.agentservicesaccount.controllers.internal.UpscanCallbackController.callback()
+GET        /asa/amls/evidence/:fileReference         @uk.gov.hmrc.agentservicesaccount.controllers.internal.EvidenceDownloadController.download(fileReference: String)

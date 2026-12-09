@@ -14,9 +14,9 @@
  * limitations under the License.
  */
 
-package uk.gov.hmrc.agentservicesaccount.controllers.amls
+package uk.gov.hmrc.agentservicesaccount.controllers.internal
 
-import play.api.libs.json.Json
+import play.api.http.HeaderNames
 import play.api.mvc.*
 import uk.gov.hmrc.agentservicesaccount.config.AppConfig
 import uk.gov.hmrc.agentservicesaccount.services.ObjectStoreService
@@ -28,6 +28,7 @@ import uk.gov.hmrc.auth.core.AuthorisedFunctions
 import uk.gov.hmrc.auth.core.Enrolment
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendController
 
+import java.time.ZoneOffset.UTC
 import javax.inject.Inject
 import javax.inject.Singleton
 import scala.concurrent.ExecutionContext
@@ -46,8 +47,15 @@ with RequestAwareLogging:
   def download(fileReference: String) = Action.async:
     implicit request =>
       af.authorised((Enrolment(appConfig.strideRoleAmls) or Enrolment(appConfig.strideRoleSmu)) and AuthProviders(PrivilegedApplication)).apply:
-        objectStoreService.getEvidenceDownloadUrl(fileReference).map {
-          case Some(url) => Ok(Json.obj("downloadUrl" -> url.downloadUrl.toString))
+        objectStoreService.getEvidenceFile(fileReference).map {
+          case Some(file) =>
+            Ok.streamed(
+              content = file.content,
+              contentLength = Some(file.metadata.contentLength),
+              contentType = Some(file.metadata.contentType)
+            )
+              .withHeaders(HeaderNames.CONTENT_MD5 -> file.metadata.contentMd5.value)
+              .withDateHeaders(HeaderNames.LAST_MODIFIED -> file.metadata.lastModified.atZone(UTC))
           case None => NoContent
         }
           .recoverWith {

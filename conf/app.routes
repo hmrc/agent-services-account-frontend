@@ -146,5 +146,3 @@ GET        /manage-account/money-laundering-supervision/check-your-answers      
 POST       /manage-account/money-laundering-supervision/check-your-answers               @uk.gov.hmrc.agentservicesaccount.controllers.amls.CheckYourAnswersController.onSubmit
 
 GET        /manage-account/money-laundering-supervision/confirmation-new-supervision     @uk.gov.hmrc.agentservicesaccount.controllers.amls.AmlsConfirmationController.showUpdatedAmlsConfirmationPage(updated: Boolean ?= true)
-
-GET        /amls/evidence-download-url/:fileReference                                    @uk.gov.hmrc.agentservicesaccount.controllers.amls.EvidenceDownloadController.download(fileReference: String)
