@@ -67,11 +67,17 @@ extends ViewBaseSpec {
 
       paragraphs.get(0).text() should not be empty
       paragraphs.get(1).text() should not be empty
-      paragraphs.get(2).text() should not be empty
+    }
+
+    "display the return p1 link" in {
+      val homeLink = doc.select(".govuk-link").get(2)
+
+      homeLink.text() shouldBe "use your agent code to view or manage your client’s Security Transfer Tax (opens in a new tab)"
+      homeLink.attr("href") shouldBe ""
     }
 
     "display the return home link" in {
-      val homeLink = doc.select(".govuk-link").get(2)
+      val homeLink = doc.select(".govuk-link").get(3)
 
       homeLink.text() shouldBe "Return to your agent services account homepage"
       homeLink.attr("href") shouldBe "/agent-services-account"
