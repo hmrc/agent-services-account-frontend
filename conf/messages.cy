@@ -557,7 +557,7 @@ asa.agent-regime.stt.change-address.error.postcode.invalid=Nodwch god post yn y 
 asa.agent-regime.stt.confirmation.panel.body=Eich cod asiant yw {0}
 asa.agent-regime.stt.confirmation.p1=TODO Add welsh translation
 asa.agent-regime.stt.confirmation.p2=Mae’n rhaid cadw’r cod hwn yn breifat. Rhannwch y cod gyda phobl sydd wir angen ei wybod yn unig.
-asa.agent-regime.stt.confirmation.link=Dychwelyd i hafan y cyfrif gwasanaethau asiant
+asa.agent-regime.stt.confirmation.link=Ewch yn ôl i hafan eich cyfrif gwasanaethau asiant
 
 # Custom UR banner
 banner.heading=Helpwch i wella CThEF
