@@ -72,12 +72,10 @@ object NextPageSelector {
     case (`updateBusinessNamePage`, _, regime) => subscriptions.routes.UpdatePhoneNumberController.showPage(regime)
     case (`updatePhoneNumberPage`, _, regime) => subscriptions.routes.UpdateEmailAddressController.showPage(regime)
     case (`updateEmailAddressPage`, Some(journey), regime) =>
-//      TODO: 12793 Move check onto journey.agencyEmailValidForRegime
-      (journey.useCustomEmail, regime, journey.asaDetails.agencyEmail.map(_.length)) match {
-        case (Some(false), CT | SA, Some(length)) if length > CT_SA_EMAIL_MAX_LENGTH => subscriptions.routes.UpdateEmailAddressController.showCustomPage(regime)
-        case (Some(false), _, _) => subscriptions.routes.UpdateAddressController.showPage(regime)
+      (journey.useCustomEmail, journey.agencyEmailValidForRegime(regime)) match
+        case (Some(false), false) => subscriptions.routes.UpdateEmailAddressController.showCustomPage(regime)
+        case (Some(false), true) => subscriptions.routes.UpdateAddressController.showPage(regime)
         case _ => subscriptions.routes.UpdateEmailAddressController.showPage(regime)
-      }
     case (`emailVerificationFinish`, _, regime) => subscriptions.routes.UpdateAddressController.showPage(regime)
     case (`updateAddressPage`, Some(journey), regime) =>
       journey.useCustomAddress match {
