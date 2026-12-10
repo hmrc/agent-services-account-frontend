@@ -19,12 +19,9 @@ package uk.gov.hmrc.agentservicesaccount.controllers.subscriptions.util
 import play.api.mvc.Call
 import uk.gov.hmrc.agentservicesaccount.controllers.routes as homeRoutes
 import uk.gov.hmrc.agentservicesaccount.controllers.subscriptions
-import uk.gov.hmrc.agentservicesaccount.forms.CommonValidators.CT_SA_EMAIL_MAX_LENGTH
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.SubscriptionJourney
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime
-import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.CT
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.PAYE
-import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.SA
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.STT
 
 object NextPageSelector {
