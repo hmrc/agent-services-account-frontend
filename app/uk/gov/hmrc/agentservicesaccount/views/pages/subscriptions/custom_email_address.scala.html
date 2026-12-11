@@ -56,7 +56,7 @@
 
     @p(s"$agentRegimePrefix.custom-email-address.p2")
 
-    @formWithCSRF(action = subscriptions.routes.UpdateEmailAddressController.onSaCtCustomSubmit(agentRegime)) {
+    @formWithCSRF(action = subscriptions.routes.UpdateEmailAddressController.onCustomSubmit(agentRegime)) {
         <input type="hidden" name="emailAddressUseAsaData" value="false">
         @govukInput(Input(
             label = Label(

@@ -26,11 +26,11 @@ import uk.gov.hmrc.agentservicesaccount.controllers.subscriptions.util.NextPageS
 import uk.gov.hmrc.agentservicesaccount.controllers.subscriptions.util.NextPageSelector.getNextPage
 import uk.gov.hmrc.agentservicesaccount.controllers.subscriptions.routes as subscriptionRoutes
 import uk.gov.hmrc.agentservicesaccount.controllers.routes as asaRoutes
-import uk.gov.hmrc.agentservicesaccount.forms.CommonValidators.CT_SA_EMAIL_MAX_LENGTH
 import uk.gov.hmrc.agentservicesaccount.models.BusinessAddress
+import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.SubscriptionCyaData
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.SubscriptionJourney
-import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime
+import uk.gov.hmrc.agentservicesaccount.models.subscriptions.SubscriptionRequest
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.CT
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.PAYE
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.SA
@@ -66,46 +66,25 @@ with I18nSupport
 with RequestAwareLogging {
 
   def showPage(agentRegime: AgentRegime): Action[AnyContent] = actions.authActionWithSubscriptionJourney(agentRegime).async { implicit request =>
-    withSubscriptionCyaData(request, agentRegime) { data =>
+    withSubscriptionCyaData(request, agentRegime) { cyaData =>
       val summaryItems = buildSummaryListItems(
-        data,
-        agentRegime,
-        request.subscriptionJourney.asaDetails.agencyEmail.map(_.length),
-        request.subscriptionJourney.useCustomAddress
+        cyaData,
+        request.subscriptionJourney,
+        agentRegime
       )
       Future.successful(Ok(checkYourAnswers(summaryItems, agentRegime)))
     }
   }
 
   def onSubmit(agentRegime: AgentRegime): Action[AnyContent] = actions.authActionWithSubscriptionJourney(agentRegime).async { implicit request =>
-    val isWelsh = messagesApi.preferred(request).lang.code == "cy"
-    withSubscriptionCyaData(request, agentRegime) { data =>
-      val requestModelOpt =
-        if (agentRegime == PAYE) {
-          request.subscriptionJourney.asaDetails.agencyName.flatMap(asaAgencyName => {
-            val sanitised = SanitiseSubscriptionName.sanitise(asaAgencyName, agentRegime)
-            if (sanitised.removedCharacters.nonEmpty) {
-              logger.warn(s"[subscriptions][CheckYourAnswersController][onSubmit] - Remove invalid characters ${sanitised.removedCharacters.mkString} from ASA agency name for ARN ${request.agentInfo.arn.value} and agent regime $agentRegime")
-            }
-            data.toSubscriptionRequest(
-              agentRegime,
-              isWelsh,
-              asaAgentNameOpt = Some(sanitised.sanitisedName)
-            )
-          })
-        }
-        else {
-          val sanitised = SanitiseSubscriptionName.sanitise(data.name, agentRegime)
-          if (sanitised.removedCharacters.nonEmpty) {
-            logger.warn(s"[subscriptions][CheckYourAnswersController][onSubmit] - Remove invalid characters ${sanitised.removedCharacters.mkString} from ASA agency name for ARN ${request.agentInfo.arn.value} and agent regime $agentRegime")
-          }
-          val dataWithSanitisedName = data.copy(name = sanitised.sanitisedName)
-          dataWithSanitisedName.toSubscriptionRequest(
-            agentRegime,
-            isWelsh,
-            countryNameOpt = Some(countryResolver.countryName(dataWithSanitisedName.address.countryCode, checkLengthForSubmission = true))
-          )
-        }
+    withSubscriptionCyaData(request, agentRegime) { cyaData =>
+      val isWelsh = messagesApi.preferred(request).lang.code == "cy"
+      val requestModelOpt = buildSubscriptionRequest(
+        cyaData,
+        request,
+        agentRegime,
+        isWelsh
+      )
 
       requestModelOpt.map(requestModel => {
         for {
@@ -134,9 +113,8 @@ with RequestAwareLogging {
 
   private[subscriptions] def buildSummaryListItems(
     data: SubscriptionCyaData,
-    agentRegime: AgentRegime,
-    agencyDetailsEmailLength: Option[Int],
-    useCustomAddress: Option[Boolean]
+    journey: SubscriptionJourney,
+    agentRegime: AgentRegime
   ): Seq[SummaryListData] = {
     val usesContactName = List(PAYE, STT).contains(agentRegime)
     val nameRowKeyDescriptor =
@@ -151,10 +129,10 @@ with RequestAwareLogging {
       else
         Some(subscriptionRoutes.UpdateBusinessNameController.showPage(agentRegime))
     val emailAddressLink =
-      (agentRegime, agencyDetailsEmailLength) match {
-        case (CT | SA, Some(length)) if length > CT_SA_EMAIL_MAX_LENGTH => Some(subscriptionRoutes.UpdateEmailAddressController.showSaCtCustomPage(agentRegime))
-        case _ => Some(subscriptionRoutes.UpdateEmailAddressController.showPage(agentRegime))
-      }
+      if (journey.agencyEmailValidForRegime(agentRegime))
+        Some(subscriptionRoutes.UpdateEmailAddressController.showPage(agentRegime))
+      else
+        Some(subscriptionRoutes.UpdateEmailAddressController.showCustomPage(agentRegime))
     Seq(
       SummaryListData(
         key = nameRowKey,
@@ -174,7 +152,7 @@ with RequestAwareLogging {
       SummaryListData(
         key = s"${agentRegime.msgPrefix}.check-your-answers.address",
         value = formatAddress(data.address),
-        link = Some(if (useCustomAddress.contains(true))
+        link = Some(if (journey.useCustomAddress.contains(true))
           subscriptionRoutes.UpdateAddressController.showChange(agentRegime, isInvalid = false)
         else
           subscriptionRoutes.UpdateAddressController.showPage(agentRegime))
@@ -193,6 +171,49 @@ with RequestAwareLogging {
       case _ =>
         logger.warn("[CheckYourAnswersController] missing Subscription CYA data")(using request)
         Future.successful(Redirect(asaRoutes.AgentServicesController.showAgentServicesAccount()))
+    }
+  }
+
+  private def buildSubscriptionRequest(
+    data: SubscriptionCyaData,
+    request: SubscriptionJourneyRequest[AnyContent],
+    agentRegime: AgentRegime,
+    isWelsh: Boolean
+  ): Option[SubscriptionRequest] = {
+    agentRegime match {
+      case PAYE =>
+        request.subscriptionJourney.asaDetails.agencyName.flatMap(asaAgencyName => {
+          val sanitised = SanitiseSubscriptionName.sanitise(asaAgencyName, agentRegime)
+          if (sanitised.removedCharacters.nonEmpty) {
+            logger.warn(s"[subscriptions][CheckYourAnswersController][onSubmit] - Remove invalid characters ${sanitised.removedCharacters.mkString} from ASA agency name for ARN ${request.agentInfo.arn.value} and agent regime $agentRegime")(
+              using request
+            )
+          }
+          data.toSubscriptionRequest(
+            agentRegime,
+            isWelsh,
+            asaAgentNameOpt = Some(sanitised.sanitisedName)
+          )
+        })
+      case CT | SA =>
+        val sanitised = SanitiseSubscriptionName.sanitise(data.name, agentRegime)
+        if (sanitised.removedCharacters.nonEmpty) {
+          logger.warn(s"[subscriptions][CheckYourAnswersController][onSubmit] - Remove invalid characters ${sanitised.removedCharacters.mkString} from ASA agency name for ARN ${request.agentInfo.arn.value} and agent regime $agentRegime")(
+            using request
+          )
+        }
+        val dataWithSanitisedName = data.copy(name = sanitised.sanitisedName)
+        dataWithSanitisedName.toSubscriptionRequest(
+          agentRegime,
+          isWelsh,
+          countryNameOpt = Some(countryResolver.countryName(dataWithSanitisedName.address.countryCode, checkLengthForSubmission = true))
+        )
+      case STT =>
+        data.toSubscriptionRequest(
+          agentRegime,
+          isWelsh,
+          asaAgentNameOpt = request.subscriptionJourney.asaDetails.agencyName
+        )
     }
   }
 

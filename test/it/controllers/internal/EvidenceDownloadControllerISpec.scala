@@ -45,7 +45,11 @@ extends ComponentBaseISpec {
         fileReference,
         s"""{"location":"/object-store/object/agent-services-account-frontend/$fileReference/$fileName","contentLength":${fileContents.length},"lastModified":"2026-01-01T00:00:00Z"}"""
       )
-      ObjectStoreStubs.givenObjectStoreGetObjectSucceeds(fileReference, fileName, fileContents)
+      ObjectStoreStubs.givenObjectStoreGetObjectSucceeds(
+        fileReference,
+        fileName,
+        fileContents
+      )
 
       val result = getInternal(evidenceDownloadPath)
 

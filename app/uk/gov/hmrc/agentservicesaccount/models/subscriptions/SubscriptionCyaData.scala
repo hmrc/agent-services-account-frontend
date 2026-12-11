@@ -106,12 +106,18 @@ case class SubscriptionCyaData(
     )
   }
 
-  // TODO: 12793 Implement correctly for STT
   private def toSttSubscriptionRequest(
-    asaAgentName: String,
+    asaAgentNameOpt: Option[String],
     isWelsh: Boolean
-  ): PayeSubscriptionRequest = {
-    toPayeSubscriptionRequest(asaAgentName, isWelsh)
+  ): SttSubscriptionRequest = {
+    SttSubscriptionRequest(
+      agentName = asaAgentNameOpt.getOrElse(""),
+      contactName = name,
+      phoneNumber = Some(subscriptionRequestPhoneNumber),
+      emailAddress = Some(email),
+      address = toSttSubscriptionAddress(address),
+      isWelsh = isWelsh
+    )
   }
 
   def toSubscriptionRequest(
@@ -122,7 +128,7 @@ case class SubscriptionCyaData(
   ): Option[SubscriptionRequest] = {
     (agentRegime, address.countryCode != "GB", countryNameOpt, asaAgentNameOpt) match {
       case (PAYE, false, None, Some(asaAgentName)) => Some(toPayeSubscriptionRequest(asaAgentName, isWelsh))
-      case (STT, false, None, Some(asaAgentName)) => Some(toSttSubscriptionRequest(asaAgentName, isWelsh))
+      case (STT, false, None, _) => Some(toSttSubscriptionRequest(asaAgentNameOpt, isWelsh))
       case (CT, _, Some(countryName), None) => Some(toCtSubscriptionRequest(countryName, isWelsh))
       case (SA, _, Some(countryName), None) => Some(toSaSubscriptionRequest(countryName, isWelsh))
       case (_, _, _, _) => None

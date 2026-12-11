@@ -20,6 +20,7 @@ import org.scalatest.OptionValues
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import support.TestConstants
+import uk.gov.hmrc.agentservicesaccount.forms.CommonValidators.CT_SA_EMAIL_MAX_LENGTH
 import uk.gov.hmrc.agentservicesaccount.forms.subscriptions.ChangeSubscriptionAddressForm
 import uk.gov.hmrc.agentservicesaccount.models.*
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.CT
@@ -68,12 +69,7 @@ with TestConstants {
 
       "return false when required data is missing - custom Some(true)" in {
         val journey = SubscriptionJourney(
-          asaDetails = AgencyDetails(
-            None,
-            None,
-            None,
-            None
-          ),
+          asaDetails = emptyAgencyDetails,
           doYouAlreadyManage = Some(false),
           youMayNotNeedToApply = Some(false),
           useCustomBusinessName = Some(true),
@@ -93,12 +89,7 @@ with TestConstants {
 
       "return false when required data is missing - custom None" in {
         val journey = SubscriptionJourney(
-          asaDetails = AgencyDetails(
-            None,
-            None,
-            None,
-            None
-          ),
+          asaDetails = emptyAgencyDetails,
           useCustomBusinessName = None,
           businessNameAnswer = None,
           useCustomPhoneNumber = None,
@@ -112,6 +103,26 @@ with TestConstants {
         val result = journey.isComplete(agentRegime)
 
         result shouldBe false
+      }
+    }
+
+    s"SubscriptionJourney.agencyEmailValidForRegime - $agentRegime" should {
+      "return true for an agency email shorter than the max length" in {
+        val agencyEmail = "a".repeat(CT_SA_EMAIL_MAX_LENGTH - 1)
+        val journey = subscriptionBaseJourney.copy(asaDetails = emptyAgencyDetails.copy(agencyEmail = Some(agencyEmail)))
+        journey.agencyEmailValidForRegime(agentRegime) shouldBe true
+      }
+
+      "return true for an agency email length equal to the max length" in {
+        val agencyEmail = "a".repeat(CT_SA_EMAIL_MAX_LENGTH)
+        val journey = subscriptionBaseJourney.copy(asaDetails = emptyAgencyDetails.copy(agencyEmail = Some(agencyEmail)))
+        journey.agencyEmailValidForRegime(agentRegime) shouldBe true
+      }
+
+      "return false for an agency email length longer than the max length" in {
+        val agencyEmail = "a".repeat(CT_SA_EMAIL_MAX_LENGTH + 1)
+        val journey = subscriptionBaseJourney.copy(asaDetails = emptyAgencyDetails.copy(agencyEmail = Some(agencyEmail)))
+        journey.agencyEmailValidForRegime(agentRegime) shouldBe false
       }
     }
 
@@ -147,12 +158,7 @@ with TestConstants {
 
       "return false when required data is missing - custom Some(true)" in {
         val journey = SubscriptionJourney(
-          asaDetails = AgencyDetails(
-            None,
-            None,
-            None,
-            None
-          ),
+          asaDetails = emptyAgencyDetails,
           doYouAlreadyManage = Some(false),
           youMayNotNeedToApply = Some(false),
           useCustomBusinessName = Some(true),
@@ -172,12 +178,7 @@ with TestConstants {
 
       "return false when required data is missing - custom None" in {
         val journey = SubscriptionJourney(
-          asaDetails = AgencyDetails(
-            None,
-            None,
-            None,
-            None
-          ),
+          asaDetails = emptyAgencyDetails,
           useCustomBusinessName = None,
           businessNameAnswer = None,
           useCustomPhoneNumber = None,
@@ -191,6 +192,20 @@ with TestConstants {
         val result = journey.isComplete(agentRegime)
 
         result shouldBe false
+      }
+
+      s"SubscriptionJourney.agencyEmailValidForRegime - $agentRegime" should {
+        "return true for a short email" in {
+          val agencyEmail = "a".repeat(CT_SA_EMAIL_MAX_LENGTH / 2)
+          val journey = subscriptionBaseJourney.copy(asaDetails = emptyAgencyDetails.copy(agencyEmail = Some(agencyEmail)))
+          journey.agencyEmailValidForRegime(agentRegime) shouldBe true
+        }
+
+        "return true for a long email" in {
+          val agencyEmail = "a".repeat(CT_SA_EMAIL_MAX_LENGTH * 2)
+          val journey = subscriptionBaseJourney.copy(asaDetails = emptyAgencyDetails.copy(agencyEmail = Some(agencyEmail)))
+          journey.agencyEmailValidForRegime(agentRegime) shouldBe true
+        }
       }
     }
   })

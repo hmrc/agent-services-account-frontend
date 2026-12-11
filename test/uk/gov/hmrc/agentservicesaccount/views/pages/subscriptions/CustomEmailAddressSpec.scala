@@ -26,12 +26,12 @@ import uk.gov.hmrc.agentservicesaccount.forms.subscriptions.SubscriptionEmailAdd
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.EmailAddressFormValues
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime
 import uk.gov.hmrc.agentservicesaccount.views.ViewBaseSpec
-import uk.gov.hmrc.agentservicesaccount.views.html.pages.subscriptions.ctsa_custom_email_address
+import uk.gov.hmrc.agentservicesaccount.views.html.pages.subscriptions.custom_email_address
 
-class CtSaCustomEmailAddressSpec
+class CustomEmailAddressSpec
 extends ViewBaseSpec {
 
-  private val view: ctsa_custom_email_address = inject[ctsa_custom_email_address]
+  private val view: custom_email_address = inject[custom_email_address]
   private val asaDetailsAgencyEmail = "joe@bloggs.com"
 
   private val agentRegime = AgentRegime.CT
@@ -59,7 +59,7 @@ extends ViewBaseSpec {
 
   private val title: String = messages(s"$agentRegimePrefix.custom-email-address.title")
 
-  "ctsa_custom_email_address" when {
+  "custom_email_address" when {
 
     def testServiceStaticContent(doc: Document): Unit = {
 
