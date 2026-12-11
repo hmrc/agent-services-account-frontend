@@ -35,8 +35,7 @@ sealed trait AgentRegime {
       case AgentRegime.PAYE => "IR-PAYE-AGENT"
       case AgentRegime.SA => "IR-SA-AGENT"
       case AgentRegime.CT => "IR-CT-AGENT"
-//      TODO: 12412 Add correct enrolment key for STT
-      case AgentRegime.STT => "stt-enrolment-key-placeholder"
+      case AgentRegime.STT => "HMRC-STT-AGENT"
     }
 
   def agentReferenceKey: String =
@@ -44,8 +43,7 @@ sealed trait AgentRegime {
       case AgentRegime.PAYE => "IRAgentReference"
       case AgentRegime.SA => "IRAgentReference"
       case AgentRegime.CT => "IRAgentReference"
-//      TODO: 12412 Add correct agent reference key for STT
-      case AgentRegime.STT => "stt-agent-reference-key-placeholder"
+      case AgentRegime.STT => "STTID"
     }
 
   private def dataKey: String =

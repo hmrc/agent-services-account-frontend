@@ -90,20 +90,12 @@ with RequestAwareLogging {
         for {
           subscriptionInfo <- subscriptionInfoF
         } yield {
-//          TODO: 12412 Below two values are to enable local testing of STT before we have call in SubscriptionService.getSubscriptionInfo set up correctly
-//          val sttSubscriptionInfoForLocalTesting = SubscriptionInfo(
-//            STT,
-//            NotSubscribed,
-//            None
-//          )
-//          val subscriptionInfoForSttLocalTesting = subscriptionInfo :+ sttSubscriptionInfoForLocalTesting
           Ok(
             asaDashboard(
               arn = formatArn(agentInfo.arn),
               isShownRecruitmentBanner = showFeatureInvite && agentInfo.isAdmin,
               isAdmin = agentInfo.isAdmin,
               subscriptionInfo = subscriptionInfo
-//              subscriptionInfo = subscriptionInfoForSttLocalTesting
             )
           ).addingToSession(aossOriginCookie())
         }
