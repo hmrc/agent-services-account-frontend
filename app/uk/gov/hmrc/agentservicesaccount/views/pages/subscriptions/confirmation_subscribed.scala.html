@@ -14,6 +14,7 @@
  * limitations under the License.
  *@
 
+@import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime
 @import uk.gov.hmrc.agentservicesaccount.config.AppConfig
 @import uk.gov.hmrc.agentservicesaccount.controllers.routes
 @import uk.gov.hmrc.agentservicesaccount.views.html.main
@@ -21,18 +22,17 @@
 
 @this(main: main, h2: h2, p: p, a: a, govukPanel: GovukPanel)
 
-@()(implicit request: RequestHeader, msgs: Messages, appConfig: AppConfig)
+@(agentRegime: AgentRegime, agentCode: String)(implicit request: RequestHeader, msgs: Messages, appConfig: AppConfig)
 
-@main(pageTitle = msgs("asa.agent-regime.confirmation.title"), showSecondaryNav = false) {
+@main(pageTitle = msgs("asa.agent-regime.confirmation-subscribed.title"), showSecondaryNav = false) {
     @govukPanel(
         Panel(
-            title = Text(msgs("asa.agent-regime.confirmation.title")),
-            content = Text(msgs("asa.agent-regime.confirmation.panel.body"))
+            title = Text(msgs("asa.agent-regime.confirmation-subscribed.title")),
+            content = Text(msgs(s"${agentRegime.msgPrefix}.confirmation.panel.body", agentCode))
         )
     )
     @h2("common.what.happens.next")
-    @p("asa.agent-regime.confirmation.p1")
-    @p("asa.agent-regime.confirmation.p2")
-    @p("asa.agent-regime.confirmation.p3")
-    @a(key = "asa.agent-regime.confirmation.return-home", href = s"${routes.AgentServicesController.root().url}")
+    @p(s"${agentRegime.msgPrefix}.confirmation.p1")
+    @p(s"${agentRegime.msgPrefix}.confirmation.p2")
+    @a(key = s"${agentRegime.msgPrefix}.confirmation.link", href = s"${routes.AgentServicesController.root().url}")
 }

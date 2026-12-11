@@ -183,12 +183,16 @@ asa.agent-regime.do-you-already-manage.existing.true=Iawn, drwy eu cyfrif gwasan
 asa.agent-regime.you-may-not-need-to-apply.p1=Dim ond os ydych am rannu neu drosglwyddo eich cleientiaid ymhlith aelodau o’r tîm neu reoli cleientiaid o leoliadau swyddfa gwahanol y mae angen i chi wneud cais am a chael cod asiant newydd.
 asa.agent-regime.you-may-not-need-to-apply.h1=A ydych am wneud cais o hyd?
 
-asa.agent-regime.confirmation.title=Rydym yn prosesu’ch cais
-asa.agent-regime.confirmation.panel.body=Byddwch yn cael cod asiant cyn pen 5 diwrnod
-asa.agent-regime.confirmation.p1=Byddwch yn cael e-bost unwaith y bydd eich cod asiant yn barod. Gallwch wedyn ei ddefnyddio i ofyn am awdurdodiad gan eich cleientiaid.
-asa.agent-regime.confirmation.p2=Byddwn hefyd yn anfon llythyr atoch gyda’ch cod asiant ar gyfer eich cofnodion.
-asa.agent-regime.confirmation.p3=Mae’n rhaid cadw’r cod hwn yn breifat. Rhannwch y cod gyda phobl sydd wir angen ei wybod yn unig.
-asa.agent-regime.confirmation.return-home=Ewch yn ôl i hafan eich cyfrif gwasanaethau asiant
+asa.agent-regime.confirmation-submitted.title=Rydym yn prosesu’ch cais
+asa.agent-regime.confirmation-submitted.panel.body=Byddwch yn cael cod asiant cyn pen 5 diwrnod
+asa.agent-regime.confirmation-submitted.p1=Byddwch yn cael e-bost unwaith y bydd eich cod asiant yn barod. Gallwch wedyn ei ddefnyddio i ofyn am awdurdodiad gan eich cleientiaid.
+asa.agent-regime.confirmation-submitted.p2=Byddwn hefyd yn anfon llythyr atoch gyda’ch cod asiant ar gyfer eich cofnodion.
+asa.agent-regime.confirmation-submitted.p3=Mae’n rhaid cadw’r cod hwn yn breifat. Rhannwch y cod gyda phobl sydd wir angen ei wybod yn unig.
+asa.agent-regime.confirmation-submitted.return-home=Ewch yn ôl i hafan eich cyfrif gwasanaethau asiant
+
+# Submissions
+
+asa.agent-regime.confirmation-subscribed.title=Cais wedi’i gyflwyno
 
 # CT
 asa.agent-regime.ct.h2=Treth Gorfforaeth
@@ -549,6 +553,11 @@ asa.agent-regime.stt.change-address.error.addressLine3.length=Mae angen i linell
 asa.agent-regime.stt.change-address.error.addressLine3.invalid=Nodwch gyfeiriad – llinell 3, sy’n cynnwys llythrennau, rhifau, bylchau a’r cymeriadau canlynol yn unig . , ( ) & - ‘ /
 asa.agent-regime.stt.change-address.error.postcode.required=Nodwch god post
 asa.agent-regime.stt.change-address.error.postcode.invalid=Nodwch god post yn y fformat cywir
+
+asa.agent-regime.stt.confirmation.panel.body=Eich cod asiant yw {0}
+asa.agent-regime.stt.confirmation.p1=Gallwch nawr <a class="govuk-link" href="" target="_blank" rel="noreferrer noopener">ddefnyddio eich cod asiant i weld neu reoli Treth ar Drosglwyddo Gwarantau eich cleient (yn agor tab newydd)</a>
+asa.agent-regime.stt.confirmation.p2=Mae’n rhaid cadw’r cod hwn yn breifat. Rhannwch y cod gyda phobl sydd wir angen ei wybod yn unig.
+asa.agent-regime.stt.confirmation.link=Ewch yn ôl i hafan eich cyfrif gwasanaethau asiant
 
 # Custom UR banner
 banner.heading=Helpwch i wella CThEF

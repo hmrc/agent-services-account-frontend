@@ -55,11 +55,18 @@ extends ComponentBaseISpec {
         val result = get(path)
 
         result.status shouldBe OK
-        result.body should include(messages("asa.agent-regime.confirmation.title"))
-        result.body should include(messages("asa.agent-regime.confirmation.panel.body"))
-        result.body should include(messages("asa.agent-regime.confirmation.p1"))
-        result.body should include(messages("asa.agent-regime.confirmation.p2"))
-        result.body should include(messages("asa.agent-regime.confirmation.p3"))
+        if (agentRegime.subscribesImmediately) {
+          result.body should include(messages("asa.agent-regime.confirmation-subscribed.title"))
+          result.body should include("Your agent code is ABC123")
+          result.body should include(messages(s"${agentRegime.msgPrefix}.confirmation.p1"))
+        }
+        else {
+          result.body should include(messages("asa.agent-regime.confirmation-submitted.title"))
+          result.body should include(messages("asa.agent-regime.confirmation-submitted.panel.body"))
+          result.body should include(messages("asa.agent-regime.confirmation-submitted.p1"))
+          result.body should include(messages("asa.agent-regime.confirmation-submitted.p2"))
+          result.body should include(messages("asa.agent-regime.confirmation-submitted.p3"))
+        }
       }
 
       "redirect to home when user has not submitted their SubscriptionJourney" in {
