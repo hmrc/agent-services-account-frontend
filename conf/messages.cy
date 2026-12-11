@@ -192,7 +192,7 @@ asa.agent-regime.confirmation-submitted.return-home=Ewch yn ôl i hafan eich cyf
 
 # Submissions
 
-asa.agent-regime.confirmation-subscribed.title=Application submitted TODO add welsh translation
+asa.agent-regime.confirmation-subscribed.title=Cais wedi’i gyflwyno
 
 # CT
 asa.agent-regime.ct.h2=Treth Gorfforaeth
@@ -555,7 +555,7 @@ asa.agent-regime.stt.change-address.error.postcode.required=Nodwch god post
 asa.agent-regime.stt.change-address.error.postcode.invalid=Nodwch god post yn y fformat cywir
 
 asa.agent-regime.stt.confirmation.panel.body=Eich cod asiant yw {0}
-asa.agent-regime.stt.confirmation.p1=TODO Add welsh translation
+asa.agent-regime.stt.confirmation.p1=Gallwch nawr <a class="govuk-link" href="" target="_blank" rel="noreferrer noopener">ddefnyddio eich cod asiant i weld neu reoli Treth ar Drosglwyddo Gwarantau eich cleient (yn agor tab newydd)</a>
 asa.agent-regime.stt.confirmation.p2=Mae’n rhaid cadw’r cod hwn yn breifat. Rhannwch y cod gyda phobl sydd wir angen ei wybod yn unig.
 asa.agent-regime.stt.confirmation.link=Ewch yn ôl i hafan eich cyfrif gwasanaethau asiant
 
