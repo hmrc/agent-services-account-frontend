@@ -72,7 +72,7 @@ extends ViewBaseSpec {
     "display the return p1 link" in {
       val homeLink = doc.select(".govuk-link").get(2)
 
-      homeLink.text() shouldBe "use your agent code to view or manage your client’s Security Transfer Tax (opens in a new tab)"
+      homeLink.text() shouldBe "use your agent code to view or manage your client’s Securities Transfer Tax (opens in a new tab)"
       homeLink.attr("href") shouldBe ""
     }
 
