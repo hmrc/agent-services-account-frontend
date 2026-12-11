@@ -69,7 +69,7 @@ extends ViewBaseSpec {
       paragraphs.get(1).text() should not be empty
     }
 
-    "display the return p1 link" in {
+    "display the p1 with link" in {
       val homeLink = doc.select(".govuk-link").get(2)
 
       homeLink.text() shouldBe "use your agent code to view or manage your client’s Securities Transfer Tax (opens in a new tab)"
