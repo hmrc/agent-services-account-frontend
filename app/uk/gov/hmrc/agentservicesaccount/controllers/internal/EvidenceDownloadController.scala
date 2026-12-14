@@ -26,7 +26,9 @@ import uk.gov.hmrc.auth.core.AuthProviders
 import uk.gov.hmrc.auth.core.AuthorisationException
 import uk.gov.hmrc.auth.core.AuthorisedFunctions
 import uk.gov.hmrc.auth.core.Enrolment
+import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendController
+import uk.gov.hmrc.play.http.HeaderCarrierConverter
 
 import java.time.ZoneOffset.UTC
 import javax.inject.Inject
@@ -46,6 +48,7 @@ with RequestAwareLogging:
 
   def download(fileReference: String) = Action.async:
     implicit request =>
+      given HeaderCarrier = HeaderCarrierConverter.fromRequest(request)
       af.authorised((Enrolment(appConfig.strideRoleAmls) or Enrolment(appConfig.strideRoleSmu)) and AuthProviders(PrivilegedApplication)).apply:
         objectStoreService.getEvidenceFile(fileReference).map {
           case Some(file) =>
@@ -56,7 +59,7 @@ with RequestAwareLogging:
             )
               .withHeaders(HeaderNames.CONTENT_MD5 -> file.metadata.contentMd5.value)
               .withDateHeaders(HeaderNames.LAST_MODIFIED -> file.metadata.lastModified.atZone(UTC))
-          case None => NoContent
+          case None => NotFound
         }
           .recoverWith {
             case e: AuthorisationException =>
