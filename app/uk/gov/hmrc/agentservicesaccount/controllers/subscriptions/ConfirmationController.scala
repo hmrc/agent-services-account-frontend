@@ -25,6 +25,7 @@ import uk.gov.hmrc.agentservicesaccount.config.AppConfig
 import uk.gov.hmrc.agentservicesaccount.controllers.ToFuture
 import uk.gov.hmrc.agentservicesaccount.controllers.routes
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime
+import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.STT
 import uk.gov.hmrc.agentservicesaccount.views.html.pages.subscriptions.confirmation_submitted
 import uk.gov.hmrc.agentservicesaccount.views.html.pages.subscriptions.confirmation_subscribed
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendController
@@ -46,14 +47,16 @@ with I18nSupport {
   def showConfirmationPage(agentRegime: AgentRegime): Action[AnyContent] = actions.authActionWithSubscriptionJourney(agentRegime).async { implicit request =>
     val journey = request.subscriptionJourney
 
-    if (journey.isSubmitted && agentRegime.subscribesImmediately) {
-      Ok(confirmationSubscribed(agentRegime, request.agentInfo.sttAgentCode.getOrElse(""))).toFuture
-    }
-    else if (journey.isSubmitted) {
-      Ok(confirmationSubmitted()).toFuture
-    }
-    else {
-      Future.successful(Redirect(routes.AgentServicesController.root()))
-    }
+    (journey.isSubmitted, agentRegime.subscribesImmediately) match
+      case (true, true) =>
+        val agentCode = agentRegime match {
+          case STT => request.agentInfo.sttAgentCode.getOrElse("")
+          case _ => ""
+        }
+        Ok(confirmationSubscribed(agentRegime, agentCode)).toFuture
+      case (true, false) =>
+        Ok(confirmationSubmitted()).toFuture
+      case _ =>
+        Future.successful(Redirect(routes.AgentServicesController.root()))
   }
 }
