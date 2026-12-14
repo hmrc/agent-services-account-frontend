@@ -554,17 +554,17 @@ asa.agent-regime.stt.change-address.error.addressLine3.invalid=Nodwch gyfeiriad 
 asa.agent-regime.stt.change-address.error.postcode.required=Nodwch god post
 asa.agent-regime.stt.change-address.error.postcode.invalid=Nodwch god post yn y fformat cywir
 
-asa.agent-regime.stt.confirmation.panel.body=Eich cod asiant yw <strong>{0}</strong>
-asa.agent-regime.stt.confirmation.p1=Gallwch nawr <a class="govuk-link" href="" target="_blank" rel="noreferrer noopener">ddefnyddio eich cod asiant i weld neu reoli Treth ar Drosglwyddo Gwarantau eich cleient (yn agor tab newydd)</a>
-asa.agent-regime.stt.confirmation.p2=Mae’n rhaid cadw’r cod hwn yn breifat. Rhannwch y cod gyda phobl sydd wir angen ei wybod yn unig.
-asa.agent-regime.stt.confirmation.link=Ewch yn ôl i hafan eich cyfrif gwasanaethau asiant
-
 asa.agent-regime.stt.check-your-answers.h1=Gwiriwch eich atebion
 asa.agent-regime.stt.check-your-answers.contact-name=Enw cyswllt
 asa.agent-regime.stt.check-your-answers.phone-number=Rhif ffôn
 asa.agent-regime.stt.check-your-answers.email=Cyfeiriad e-bost
 asa.agent-regime.stt.check-your-answers.address=Cyfeiriad
 asa.agent-regime.stt.check-your-answers.submit-button=Ymrestru ar gyfer Treth ar Drosglwyddo Gwarantau
+
+asa.agent-regime.stt.confirmation.panel.body=Eich cod asiant yw <strong>{0}</strong>
+asa.agent-regime.stt.confirmation.p1=Gallwch nawr <a class="govuk-link" href="" target="_blank" rel="noreferrer noopener">ddefnyddio eich cod asiant i weld neu reoli Treth ar Drosglwyddo Gwarantau eich cleient (yn agor tab newydd)</a>
+asa.agent-regime.stt.confirmation.p2=Mae’n rhaid cadw’r cod hwn yn breifat. Rhannwch y cod gyda phobl sydd wir angen ei wybod yn unig.
+asa.agent-regime.stt.confirmation.link=Ewch yn ôl i hafan eich cyfrif gwasanaethau asiant
 
 # Custom UR banner
 banner.heading=Helpwch i wella CThEF

@@ -554,17 +554,17 @@ asa.agent-regime.stt.change-address.error.addressLine3.invalid=Enter an address 
 asa.agent-regime.stt.change-address.error.postcode.required=Enter a postcode
 asa.agent-regime.stt.change-address.error.postcode.invalid=Enter a postcode in the correct format
 
-asa.agent-regime.stt.confirmation.panel.body=Your agent code is <strong>{0}</strong>
-asa.agent-regime.stt.confirmation.p1=You can now <a class="govuk-link" href="" target="_blank" rel="noreferrer noopener">use your agent code to view or manage your client’s Securities Transfer Tax (opens in a new tab)</a>
-asa.agent-regime.stt.confirmation.p2=This code must be kept private. Only share it with people who genuinely need to know it.
-asa.agent-regime.stt.confirmation.link=Return to your agent services account homepage
-
 asa.agent-regime.stt.check-your-answers.h1=Check your answers
 asa.agent-regime.stt.check-your-answers.contact-name=Contact name
 asa.agent-regime.stt.check-your-answers.phone-number=Telephone number
 asa.agent-regime.stt.check-your-answers.email=Email address
 asa.agent-regime.stt.check-your-answers.address=Address
 asa.agent-regime.stt.check-your-answers.submit-button=Enrol for Securities Transfer Tax
+
+asa.agent-regime.stt.confirmation.panel.body=Your agent code is <strong>{0}</strong>
+asa.agent-regime.stt.confirmation.p1=You can now <a class="govuk-link" href="" target="_blank" rel="noreferrer noopener">use your agent code to view or manage your client’s Securities Transfer Tax (opens in a new tab)</a>
+asa.agent-regime.stt.confirmation.p2=This code must be kept private. Only share it with people who genuinely need to know it.
+asa.agent-regime.stt.confirmation.link=Return to your agent services account homepage
 
 # Custom UR banner
 banner.heading=Help improve HMRC services
