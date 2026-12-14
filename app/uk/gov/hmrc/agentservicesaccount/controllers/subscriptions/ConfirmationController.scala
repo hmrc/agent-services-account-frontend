@@ -47,7 +47,7 @@ with I18nSupport {
     val journey = request.subscriptionJourney
 
     if (journey.isSubmitted && agentRegime.subscribesImmediately) {
-      Ok(confirmationSubscribed(agentRegime, request.agentInfo.agentInformation.agentCode.getOrElse(""))).toFuture
+      Ok(confirmationSubscribed(agentRegime, request.agentInfo.sttAgentCode.getOrElse(""))).toFuture
     }
     else if (journey.isSubmitted) {
       Ok(confirmationSubmitted()).toFuture
