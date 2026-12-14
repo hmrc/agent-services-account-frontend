@@ -25,16 +25,16 @@ class EvidenceDownloadControllerISpec
 extends ComponentBaseISpec {
 
   private val fileReference = "test-reference"
-  private val evidenceDownloadPath = s"/internal/asa/amls/evidence/$fileReference"
+  private val evidenceDownloadPath = s"/internal/amls/evidence/$fileReference"
 
   s"GET $evidenceDownloadPath" should {
-    "return NoContent when no evidence file is found" in {
+    "return NotFound when no evidence file is found" in {
       givenAuthorisedWithStride()
       ObjectStoreStubs.givenObjectStoreGetObjectsSucceeds(fileReference, "")
 
       val result = getInternal(evidenceDownloadPath)
 
-      result.status shouldBe NO_CONTENT
+      result.status shouldBe NOT_FOUND
     }
 
     "return the evidence file and its metadata when a file is found" in {
@@ -67,6 +67,7 @@ extends ComponentBaseISpec {
       ws.url(s"http://localhost:$port$path")
         .withFollowRedirects(false)
         .withCookies(mockSessionCookie)
+        .withHttpHeaders("Authorization" -> "Bearer mock-bearer-token")
         .get()
     )
 
