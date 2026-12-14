@@ -25,7 +25,8 @@ import uk.gov.hmrc.agentservicesaccount.config.AppConfig
 import uk.gov.hmrc.agentservicesaccount.controllers.ToFuture
 import uk.gov.hmrc.agentservicesaccount.controllers.routes
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime
-import uk.gov.hmrc.agentservicesaccount.views.html.pages.subscriptions.confirmation
+import uk.gov.hmrc.agentservicesaccount.views.html.pages.subscriptions.confirmation_submitted
+import uk.gov.hmrc.agentservicesaccount.views.html.pages.subscriptions.confirmation_subscribed
 import uk.gov.hmrc.play.bootstrap.frontend.controller.FrontendController
 
 import javax.inject.Inject
@@ -36,15 +37,20 @@ import scala.concurrent.Future
 class ConfirmationController @Inject() (implicit
   appConfig: AppConfig,
   actions: Actions,
-  confirmation: confirmation,
+  confirmationSubmitted: confirmation_submitted,
+  confirmationSubscribed: confirmation_subscribed,
   cc: MessagesControllerComponents
 )
 extends FrontendController(cc)
 with I18nSupport {
   def showConfirmationPage(agentRegime: AgentRegime): Action[AnyContent] = actions.authActionWithSubscriptionJourney(agentRegime).async { implicit request =>
     val journey = request.subscriptionJourney
-    if (journey.isSubmitted) {
-      Ok(confirmation()).toFuture
+
+    if (journey.isSubmitted && agentRegime.subscribesImmediately) {
+      Ok(confirmationSubscribed(agentRegime, request.agentInfo.agentInformation.agentCode.getOrElse(""))).toFuture
+    }
+    else if (journey.isSubmitted) {
+      Ok(confirmationSubmitted()).toFuture
     }
     else {
       Future.successful(Redirect(routes.AgentServicesController.root()))

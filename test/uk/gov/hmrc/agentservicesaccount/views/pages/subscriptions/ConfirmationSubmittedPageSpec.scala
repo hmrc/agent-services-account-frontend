@@ -19,14 +19,14 @@ package uk.gov.hmrc.agentservicesaccount.views.pages.subscriptions
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import uk.gov.hmrc.agentservicesaccount.views.ViewBaseSpec
-import uk.gov.hmrc.agentservicesaccount.views.html.pages.subscriptions.confirmation
+import uk.gov.hmrc.agentservicesaccount.views.html.pages.subscriptions.confirmation_submitted
 
-class ConfirmationPageSpec
+class ConfirmationSubmittedPageSpec
 extends ViewBaseSpec {
 
-  private val view: confirmation = inject[confirmation]
+  private val view: confirmation_submitted = inject[confirmation_submitted]
 
-  private val heading = messages("asa.agent-regime.confirmation.title")
+  private val heading = messages("asa.agent-regime.confirmation-submitted.title")
   private val title = s"$heading - Agent services account - GOV.UK"
 
   "confirmation view" should {
