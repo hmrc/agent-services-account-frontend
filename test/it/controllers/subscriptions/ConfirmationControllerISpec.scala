@@ -56,10 +56,11 @@ extends ComponentBaseISpec {
 
         result.status shouldBe OK
         if (agentRegime.subscribesImmediately) {
-          val agentCode = agentRegime match {
-            case STT => "XASTT0123456789"
-            case _ => ""
-          }
+          val agentCode =
+            agentRegime match {
+              case STT => "XASTT0123456789"
+              case _ => ""
+            }
           result.body should include(messages("asa.agent-regime.confirmation-subscribed.title"))
           result.body should include(s"Your agent code is <strong>$agentCode</strong>")
           result.body should include(messages(s"${agentRegime.msgPrefix}.confirmation.p1"))
