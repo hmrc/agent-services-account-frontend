@@ -50,10 +50,9 @@ with I18nSupport {
     (journey.isSubmitted, agentRegime.subscribesImmediately) match
       case (true, true) =>
         val agentCode =
-          agentRegime match {
+          agentRegime match
             case STT => request.agentInfo.sttAgentCode.getOrElse("")
             case _ => ""
-          }
         Ok(confirmationSubscribed(agentRegime, agentCode)).toFuture
       case (true, false) => Ok(confirmationSubmitted()).toFuture
       case _ => Future.successful(Redirect(routes.AgentServicesController.root()))
