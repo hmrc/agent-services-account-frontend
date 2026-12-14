@@ -57,6 +57,7 @@ extends ComponentBaseISpec {
         result.status shouldBe OK
         if (agentRegime.subscribesImmediately) {
           result.body should include(messages("asa.agent-regime.confirmation-subscribed.title"))
+//          TODO: 12808 This needs to be corrected and dependent on STT - need to correct stubs?
           result.body should include("Your agent code is <strong>ABC123</strong>")
           result.body should include(messages(s"${agentRegime.msgPrefix}.confirmation.p1"))
         }
