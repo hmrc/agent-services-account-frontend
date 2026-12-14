@@ -16,19 +16,40 @@
 
 package stubs
 
-import com.github.tomakehurst.wiremock.client.WireMock._
+import com.github.tomakehurst.wiremock.client.WireMock.*
+import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime
+import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.STT
 
 trait AuthStubs {
 
   def givenAuthorisedAsAgentWith(
     arn: String,
-    isAdmin: Boolean = true
+    isAdmin: Boolean = true,
+    agentRegimes: List[AgentRegime] = List.empty
   ) = {
     val credRole =
       if (isAdmin)
         "Admin"
       else
         "Assistant"
+    val agentEnrolment =
+      s"""
+         |{
+         |    "key": "HMRC-AS-AGENT",
+         |    "identifiers": [{ "key": "AgentReferenceNumber", "value": "$arn" }]
+         |  }
+         |""".stripMargin
+    val sttEnrolment =
+      s"""
+         |{
+         |    "key": "HMRC-STT-AGENT",
+         |    "identifiers": [{ "key": "STTID", "value": "XASTT0123456789" }]
+         |  }
+         |""".stripMargin
+    val enrolments = List(
+      Some(agentEnrolment),
+      if (agentRegimes.contains(STT)) Some(sttEnrolment) else None
+    ).flatten.mkString(",")
     stubFor(post(urlEqualTo("/auth/authorise"))
       .willReturn(
         aResponse()
@@ -41,10 +62,7 @@ trait AuthStubs {
                |    "agentCode": "ABC123"
                |  },
                |  "groupIdentifier": "testGroupId",
-               |  "allEnrolments": [{
-               |    "key": "HMRC-AS-AGENT",
-               |    "identifiers": [{ "key": "AgentReferenceNumber", "value": "$arn" }]
-               |  }]
+               |  "allEnrolments": [$enrolments]
                |
                |}""".stripMargin
           )

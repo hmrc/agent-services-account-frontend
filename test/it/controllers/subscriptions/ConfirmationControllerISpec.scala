@@ -47,7 +47,7 @@ extends ComponentBaseISpec {
 
       "return OK and render the confirmation page when user has submitted their complete SubscriptionJourney" in {
 
-        givenAuthorisedAsAgentWith(arn.value)
+        givenAuthorisedAsAgentWith(arn.value, agentRegimes = List(agentRegime))
         givenGetAgentRecord(agentRecord)
 
         repo.putSession(agentRegime.subscriptionJourneyKey, subscriptionFullJourney(agentRegime).copy(isSubmitted = true)).futureValue
@@ -56,9 +56,12 @@ extends ComponentBaseISpec {
 
         result.status shouldBe OK
         if (agentRegime.subscribesImmediately) {
+          val agentCode = agentRegime match {
+            case STT => "XASTT0123456789"
+            case _ => ""
+          }
           result.body should include(messages("asa.agent-regime.confirmation-subscribed.title"))
-//          TODO: 12808 This needs to be corrected and dependent on STT - need to correct stubs?
-          result.body should include("Your agent code is <strong>ABC123</strong>")
+          result.body should include(s"Your agent code is <strong>$agentCode</strong>")
           result.body should include(messages(s"${agentRegime.msgPrefix}.confirmation.p1"))
         }
         else {
