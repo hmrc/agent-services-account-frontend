@@ -93,6 +93,12 @@
     @p(html = Some(a(href = appConfig.taxHistoryFrontendUrl, key = "asa.paye-section.link")))
 }
 
+@sttAccordionItem = {
+    @inset_text(msgs("asa.agent-regime.stt.subscribed.p1", agentInfo.sttAgentCode.getOrElse("")))
+    @h4(msgs("asa.agent-regime.stt.subscribed.p2"))
+    @p(msgs("asa.agent-regime.stt.subscribed.p3", agentInfo.sttAgentCode.getOrElse("")))
+}
+
 @trustsAccordionItem = {
     @h4("asa.trusts-section.col1.h3")
     @p(msgs("asa.trusts-section.col1.register-trust.p", appConfig.agentClientRelationshipsFrontendInvitationsUrl))
@@ -331,6 +337,20 @@
                         Section(
                             headingContent = Text(msgs("asa.agent-regime.paye.h2")),
                             content = HtmlContent(payeItemComplete))
+                    )
+                case _ =>
+            }
+        }
+    }
+    if(appConfig.enableSttSubscriptionLink) {
+        subscriptionInfo.find(_.regime == AgentRegime.STT).map { info =>
+            info.subscriptionStatus match {
+                case SubscriptionStatus.Subscribed =>
+                    items.append(
+                        Section(
+                            headingContent = Text(msgs("asa.agent-regime.stt.subscribed.h2")),
+                            content = HtmlContent(sttAccordionItem)
+                        )
                     )
                 case _ =>
             }

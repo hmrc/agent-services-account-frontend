@@ -28,7 +28,7 @@ import uk.gov.hmrc.agentservicesaccount.models.PendingChangeRequest.connectorWri
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.*
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.SubscriptionInfo
-import uk.gov.hmrc.agentservicesaccount.models.subscriptions.SubscriptionStatus.SubscriptionInProgress
+import uk.gov.hmrc.agentservicesaccount.models.subscriptions.SubscriptionStatus.*
 
 object AgentServicesAccountStubs {
 
@@ -74,6 +74,10 @@ object AgentServicesAccountStubs {
     SubscriptionInfo(
       regime = SA,
       subscriptionStatus = SubscriptionInProgress
+    ),
+    SubscriptionInfo(
+      regime = STT,
+      subscriptionStatus = Subscribed
     )
   )): StubMapping = {
     stubFor(get(urlPathEqualTo(s"/agent-services-account/subscription-info"))
