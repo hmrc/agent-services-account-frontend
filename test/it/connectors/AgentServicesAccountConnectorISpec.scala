@@ -34,13 +34,14 @@ import stubs.AgentServicesAccountStubs.*
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.CT
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.PAYE
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.SA
+import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.STT
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.CtSubscriptionRequest
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.PayeSubscriptionRequest
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.SaSubscriptionRequest
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.SubscriptionInfo
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.SubscriptionRequest
-import uk.gov.hmrc.agentservicesaccount.models.subscriptions.SubscriptionStatus.SubscriptionInProgress
+import uk.gov.hmrc.agentservicesaccount.models.subscriptions.SubscriptionStatus.*
 import uk.gov.hmrc.agentservicesaccount.utils.RequestSupport.hc
 import uk.gov.hmrc.http.UpstreamErrorResponse
 
@@ -138,6 +139,10 @@ with Injecting {
         SubscriptionInfo(
           regime = SA,
           subscriptionStatus = SubscriptionInProgress
+        ),
+        SubscriptionInfo(
+          regime = STT,
+          subscriptionStatus = Subscribed
         )
       )
     }
