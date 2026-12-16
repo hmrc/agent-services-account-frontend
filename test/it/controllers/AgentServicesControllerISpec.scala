@@ -192,7 +192,7 @@ extends BaseISpec {
       }
 
       "an authorised agent with no suspension" in {
-        givenAuthorisedAsAgentWith(arn.value)
+        givenAuthorisedAsAgentWith(arn.value, agentRegimes = List(AgentRegime.STT))
         givenGetAgentRecord(agentRecord)
 
         givenHidePrivateBetaInviteNotFound()
@@ -217,12 +217,13 @@ extends BaseISpec {
         accordion.select("#tax-services-accordion-heading-4").text() shouldBe "VAT"
         accordion.select("#tax-services-accordion-heading-5").text() shouldBe "Corporation Tax"
         accordion.select("#tax-services-accordion-heading-6").text() shouldBe "Pay as you earn (PAYE)/Construction Industry Scheme (CIS)"
-        accordion.select("#tax-services-accordion-heading-7").text() shouldBe "Trusts and estates"
-        accordion.select("#tax-services-accordion-heading-8").text() shouldBe "Capital Gains Tax on UK property"
-        accordion.select("#tax-services-accordion-heading-9").text() shouldBe "Country-by-country reports"
-        accordion.select("#tax-services-accordion-heading-10").text() shouldBe "Plastic Packaging Tax"
-        accordion.select("#tax-services-accordion-heading-11").text() shouldBe "Report Pillar 2 top-up taxes"
-        accordion.select("#tax-services-accordion-heading-12").text() shouldBe "Other tax services"
+        accordion.select("#tax-services-accordion-heading-7").text() shouldBe "Securities Transfer Tax"
+        accordion.select("#tax-services-accordion-heading-8").text() shouldBe "Trusts and estates"
+        accordion.select("#tax-services-accordion-heading-9").text() shouldBe "Capital Gains Tax on UK property"
+        accordion.select("#tax-services-accordion-heading-10").text() shouldBe "Country-by-country reports"
+        accordion.select("#tax-services-accordion-heading-11").text() shouldBe "Plastic Packaging Tax"
+        accordion.select("#tax-services-accordion-heading-12").text() shouldBe "Report Pillar 2 top-up taxes"
+        accordion.select("#tax-services-accordion-heading-13").text() shouldBe "Other tax services"
 
         // Income Tax
         val one = accordion.select("#tax-services-accordion-content-1")
@@ -285,95 +286,137 @@ extends BaseISpec {
         sixPs.get(0).text shouldBe "We are still processing the application you did on ."
         sixPs.get(1).text shouldBe "Processing can take up to 5 days."
 
-        // Trusts
+        // STT
         val seven = accordion.select("#tax-services-accordion-content-7")
-        seven.select("h4").get(0).text() shouldBe "Before you start"
-        seven.select("h4").get(1).text() shouldBe "Manage your client’s trust"
+        seven.select(".govuk-inset-text").text() shouldBe "Your agent code is: XASTT0123456789"
+        seven.select("h4").text() shouldBe "Manage your client’s Securities Transfer Tax"
+        seven.select("a").text() shouldBe "View and manage your client list for Securities Transfer Tax (opens in a new tab)"
+        seven.select("a").attr("href") shouldBe "/stt-placeholder/agent/XASTT0123456789"
 
-        val sevenPs = seven.select("p")
-        sevenPs.get(0).text shouldBe
-          "Before you ask your client to authorise you, you or your client must have registered the trust (opens in a new tab) or estate (opens in a new tab)."
-        sevenPs.get(0).select("a").get(0).attr("href") shouldBe "http://localhost:9435/agent-client-relationships/authorisation-request"
-        sevenPs.get(0).select("a").get(0).text shouldBe "ask your client to authorise you"
-        sevenPs.get(0).select("a").get(1).attr("href") shouldBe "https://www.gov.uk/guidance/register-your-clients-trust"
-        sevenPs.get(0).select("a").get(1).text shouldBe "registered the trust (opens in a new tab)"
-        sevenPs.get(0).select("a").get(2).attr("href") shouldBe "https://www.gov.uk/guidance/register-your-clients-estate"
-        sevenPs.get(0).select("a").get(2).text shouldBe "estate (opens in a new tab)"
-        sevenPs.get(1).text shouldBe "Your client will need to claim the trust or estate."
-        sevenPs.get(1).select("a").text shouldBe "claim the trust"
-        sevenPs.get(1).select("a").attr("href") shouldBe "https://www.gov.uk/guidance/manage-your-trusts-registration-service#how-to-use-the-online-service"
-
-        sevenPs.get(2).text shouldBe "Use this service to update the details of your client’s trust or declare no changes on the trust register ."
-        sevenPs.get(
-          2
-        ).select("a").get(0).text shouldBe "Use this service to update the details of your client’s trust or declare no changes on the trust register"
-        sevenPs.get(2).select("a").get(0).attr("href") shouldBe "https://www.gov.uk/guidance/manage-your-trusts-registration-service"
-
-        // Capital Gains Tax on UK property
+        // Trusts
         val eight = accordion.select("#tax-services-accordion-content-8")
         eight.select("h4").get(0).text() shouldBe "Before you start"
-        eight.select("h4").get(1).text() shouldBe "Manage a client’s Capital Gains Tax on UK property"
+        eight.select("h4").get(1).text() shouldBe "Manage your client’s trust"
+
         val eightPs = eight.select("p")
-        eightPs.get(0).text shouldBe "Your client must first set up a Capital Gains Tax on UK property account (opens in a new tab)"
-        eightPs.get(0).select("a").get(0).text shouldBe "set up a Capital Gains Tax on UK property account (opens in a new tab)"
-        eightPs.get(0).select("a").get(0).attr("href")
+        eightPs.get(0).text shouldBe
+          "Before you ask your client to authorise you, you or your client must have registered the trust (opens in a new tab) or estate (opens in a new tab)."
+        eightPs.get(0).select("a").get(0).attr("href") shouldBe "http://localhost:9435/agent-client-relationships/authorisation-request"
+        eightPs.get(0).select("a").get(0).text shouldBe "ask your client to authorise you"
+        eightPs.get(0).select("a").get(1).attr("href") shouldBe "https://www.gov.uk/guidance/register-your-clients-trust"
+        eightPs.get(0).select("a").get(1).text shouldBe "registered the trust (opens in a new tab)"
+        eightPs.get(0).select("a").get(2).attr("href") shouldBe "https://www.gov.uk/guidance/register-your-clients-estate"
+        eightPs.get(0).select("a").get(2).text shouldBe "estate (opens in a new tab)"
+        eightPs.get(1).text shouldBe "Your client will need to claim the trust or estate."
+        eightPs.get(1).select("a").text shouldBe "claim the trust"
+        eightPs.get(1).select("a").attr("href") shouldBe "https://www.gov.uk/guidance/manage-your-trusts-registration-service#how-to-use-the-online-service"
+
+        eightPs.get(2).text shouldBe "Use this service to update the details of your client’s trust or declare no changes on the trust register ."
+        eightPs.get(
+          2
+        ).select("a").get(0).text shouldBe "Use this service to update the details of your client’s trust or declare no changes on the trust register"
+        eightPs.get(2).select("a").get(0).attr("href") shouldBe "https://www.gov.uk/guidance/manage-your-trusts-registration-service"
+
+        // Capital Gains Tax on UK property
+        val nine = accordion.select("#tax-services-accordion-content-9")
+        nine.select("h4").get(0).text() shouldBe "Before you start"
+        nine.select("h4").get(1).text() shouldBe "Manage a client’s Capital Gains Tax on UK property"
+        val ninePs = nine.select("p")
+        ninePs.get(0).text shouldBe "Your client must first set up a Capital Gains Tax on UK property account (opens in a new tab)"
+        ninePs.get(0).select("a").get(0).text shouldBe "set up a Capital Gains Tax on UK property account (opens in a new tab)"
+        ninePs.get(0).select("a").get(0).attr("href")
           .shouldBe("https://www.gov.uk/guidance/managing-your-clients-capital-gains-tax-on-uk-property-account#before-you-start")
-        eightPs.get(1).text shouldBe "They must then authorise you to act on their behalf (opens in a new tab)"
-        eightPs.get(1).select("a").get(0).text shouldBe "authorise you to act on their behalf (opens in a new tab)"
-        eightPs.get(1).select(
+        ninePs.get(1).text shouldBe "They must then authorise you to act on their behalf (opens in a new tab)"
+        ninePs.get(1).select("a").get(0).text shouldBe "authorise you to act on their behalf (opens in a new tab)"
+        ninePs.get(1).select(
           "a"
         ).get(0).attr("href") shouldBe "https://www.gov.uk/guidance/managing-your-clients-capital-gains-tax-on-uk-property-account#get-authorisation"
 
-        eightPs.get(2).text shouldBe "Report your client’s Capital Gains Tax on UK property and view payments and penalties"
-        eightPs.get(2).select("a").get(0).text shouldBe "Report your client’s Capital Gains Tax on UK property and view payments and penalties"
-        eightPs.get(2).select("a").get(0).attr("href") shouldBe "https://www.tax.service.gov.uk/capital-gains-tax-uk-property/start"
+        ninePs.get(2).text shouldBe "Report your client’s Capital Gains Tax on UK property and view payments and penalties"
+        ninePs.get(2).select("a").get(0).text shouldBe "Report your client’s Capital Gains Tax on UK property and view payments and penalties"
+        ninePs.get(2).select("a").get(0).attr("href") shouldBe "https://www.tax.service.gov.uk/capital-gains-tax-uk-property/start"
 
         // Country by country
-        val nine = accordion.select("#tax-services-accordion-content-9")
-        nine.select("h4").get(0).text() shouldBe "Before you start"
-        nine.select("h4").get(1).text() shouldBe "Manage country-by-country reports"
-
-        val ninePs = nine.select("p")
-        ninePs.get(0).text shouldBe "You must first get an authorisation from your client. You can do this by requesting an authorisation"
-        ninePs.get(0).select("a").get(0).text shouldBe "requesting an authorisation"
-        ninePs.get(0).select("a").get(0).attr("href") shouldBe "http://localhost:9435/agent-client-relationships/authorisation-request"
-
-        ninePs.get(1).text shouldBe "Manage your clients’ country-by-country reports and your country-by-country agent contact details"
-        ninePs.get(1).select("a").get(0).attr("href") shouldBe "https://www.tax.service.gov.uk/send-a-country-by-country-report"
-
-        // Plastic Packaging Tax
         val ten = accordion.select("#tax-services-accordion-content-10")
         ten.select("h4").get(0).text() shouldBe "Before you start"
-        ten.select("h4").get(1).text() shouldBe "Manage your client’s Plastic Packaging Tax"
+        ten.select("h4").get(1).text() shouldBe "Manage country-by-country reports"
 
         val tenPs = ten.select("p")
-        tenPs.get(0).text shouldBe "Your client must first register for Plastic Packaging Tax (opens in a new tab)"
-        tenPs.get(0).select("a").get(0).text shouldBe "register for Plastic Packaging Tax (opens in a new tab)"
-        tenPs.get(0).select("a").get(0).attr("href") shouldBe "https://www.gov.uk/guidance/register-for-plastic-packaging-tax"
+        tenPs.get(0).text shouldBe "You must first get an authorisation from your client. You can do this by requesting an authorisation"
+        tenPs.get(0).select("a").get(0).text shouldBe "requesting an authorisation"
+        tenPs.get(0).select("a").get(0).attr("href") shouldBe "http://localhost:9435/agent-client-relationships/authorisation-request"
 
-        tenPs.get(1).text shouldBe "They must then authorise you to act on their behalf"
-        tenPs.get(1).select("a").get(0).text shouldBe "authorise you to act on their behalf"
-        tenPs.get(1).select("a").get(0).attr("href") shouldBe "http://localhost:9435/agent-client-relationships/authorisation-request"
-        tenPs.get(2).text shouldBe "Report your client’s Plastic Packaging Tax and view payments, returns and penalties"
-        tenPs.get(2).select("a").get(0).text shouldBe "Report your client’s Plastic Packaging Tax and view payments, returns and penalties"
-        tenPs.get(2).select("a").get(0).attr("href") shouldBe "https://www.tax.service.gov.uk/plastic-packaging-tax/account"
+        tenPs.get(1).text shouldBe "Manage your clients’ country-by-country reports and your country-by-country agent contact details"
+        tenPs.get(1).select("a").get(0).attr("href") shouldBe "https://www.tax.service.gov.uk/send-a-country-by-country-report"
 
-        // Pillar2 Tax
+        // Plastic Packaging Tax
         val eleven = accordion.select("#tax-services-accordion-content-11")
         eleven.select("h4").get(0).text() shouldBe "Before you start"
-        eleven.select("h4").get(1).text() shouldBe "Manage your client’s Pillar 2 top-up taxes"
+        eleven.select("h4").get(1).text() shouldBe "Manage your client’s Plastic Packaging Tax"
 
         val elevenPs = eleven.select("p")
-        elevenPs.get(0).text shouldBe "Your client must first register to Report Pillar 2 top-up taxes."
-        elevenPs.get(0).select("a").get(0).text shouldBe "register to Report Pillar 2 top-up taxes."
-        elevenPs.get(0).select("a").get(0).attr("href") shouldBe "https://www.gov.uk/guidance/report-pillar-2-top-up-taxes"
+        elevenPs.get(0).text shouldBe "Your client must first register for Plastic Packaging Tax (opens in a new tab)"
+        elevenPs.get(0).select("a").get(0).text shouldBe "register for Plastic Packaging Tax (opens in a new tab)"
+        elevenPs.get(0).select("a").get(0).attr("href") shouldBe "https://www.gov.uk/guidance/register-for-plastic-packaging-tax"
 
-        elevenPs.get(1).text shouldBe "You must first get authorisation from your client. You can do this by requesting an authorisation."
-        elevenPs.get(1).select("a").get(0).text shouldBe "requesting an authorisation."
+        elevenPs.get(1).text shouldBe "They must then authorise you to act on their behalf"
+        elevenPs.get(1).select("a").get(0).text shouldBe "authorise you to act on their behalf"
         elevenPs.get(1).select("a").get(0).attr("href") shouldBe "http://localhost:9435/agent-client-relationships/authorisation-request"
-        elevenPs.get(2).text shouldBe "Report and manage your client’s Pillar 2 top-up taxes"
-        elevenPs.get(2).select("a").get(0).text shouldBe "Report and manage your client’s Pillar 2 top-up taxes"
-        elevenPs.get(2).select("a").get(0).attr("href") shouldBe "http://localhost:10053/report-pillar2-top-up-taxes/asa/input-pillar-2-id"
+        elevenPs.get(2).text shouldBe "Report your client’s Plastic Packaging Tax and view payments, returns and penalties"
+        elevenPs.get(2).select("a").get(0).text shouldBe "Report your client’s Plastic Packaging Tax and view payments, returns and penalties"
+        elevenPs.get(2).select("a").get(0).attr("href") shouldBe "https://www.tax.service.gov.uk/plastic-packaging-tax/account"
+
+        // Pillar2 Tax
+        val twelve = accordion.select("#tax-services-accordion-content-12")
+        twelve.select("h4").get(0).text() shouldBe "Before you start"
+        twelve.select("h4").get(1).text() shouldBe "Manage your client’s Pillar 2 top-up taxes"
+
+        val twelvePs = twelve.select("p")
+        twelvePs.get(0).text shouldBe "Your client must first register to Report Pillar 2 top-up taxes."
+        twelvePs.get(0).select("a").get(0).text shouldBe "register to Report Pillar 2 top-up taxes."
+        twelvePs.get(0).select("a").get(0).attr("href") shouldBe "https://www.gov.uk/guidance/report-pillar-2-top-up-taxes"
+
+        twelvePs.get(1).text shouldBe "You must first get authorisation from your client. You can do this by requesting an authorisation."
+        twelvePs.get(1).select("a").get(0).text shouldBe "requesting an authorisation."
+        twelvePs.get(1).select("a").get(0).attr("href") shouldBe "http://localhost:9435/agent-client-relationships/authorisation-request"
+        twelvePs.get(2).text shouldBe "Report and manage your client’s Pillar 2 top-up taxes"
+        twelvePs.get(2).select("a").get(0).text shouldBe "Report and manage your client’s Pillar 2 top-up taxes"
+        twelvePs.get(2).select("a").get(0).attr("href") shouldBe "http://localhost:10053/report-pillar2-top-up-taxes/asa/input-pillar-2-id"
+      }
+
+      "not show the Securities Transfer Tax tile when the agent is not subscribed" in {
+        givenAuthorisedAsAgentWith(arn.value)
+        givenGetAgentRecord(agentRecord)
+        givenHidePrivateBetaInviteNotFound()
+        givenSubscriptionInfoResponse(
+          Seq(
+            SubscriptionInfo(
+              regime = AgentRegime.STT,
+              subscriptionStatus = SubscriptionStatus.NotSubscribed
+            )
+          )
+        )
+
+        val response = await(controller.showAgentServicesAccount()(fakeRequest("GET", "/home")))
+        val html = Jsoup.parse(contentAsString(response))
+
+        html.select("#tax-services-accordion").text() should not include "Securities Transfer Tax"
+      }
+
+      "not show the Securities Transfer Tax tile when the feature switch is off" in {
+        givenAuthorisedAsAgentWith(arn.value, agentRegimes = List(AgentRegime.STT))
+        givenGetAgentRecord(agentRecord)
+        givenHidePrivateBetaInviteNotFound()
+        givenSubscriptionInfoResponse()
+
+        val controllerWithSttDisabled = appBuilder(Map("features.enable-stt-subscription-link" -> false))
+          .build()
+          .injector
+          .instanceOf[AgentServicesController]
+        val response = await(controllerWithSttDisabled.showAgentServicesAccount()(fakeRequest("GET", "/home")))
+        val html = Jsoup.parse(contentAsString(response))
+
+        html.select("#tax-services-accordion").text() should not include "Securities Transfer Tax"
       }
 
       "agent with showFeatureInvite being false" in {
