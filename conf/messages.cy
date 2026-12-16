@@ -491,8 +491,9 @@ asa.agent-regime.sa.check-your-answers.submit-button=Ymrestru ar gyfer Hunanases
 # STT
 asa.agent-regime.stt.subscribed.h2=Treth ar Drosglwyddo Gwarantau
 asa.agent-regime.stt.subscribed.p1=Eich cod asiant yw: {0}
-asa.agent-regime.stt.subscribed.p2=Manage your client's Securities Transfer Tax
-asa.agent-regime.stt.subscribed.p3=<a class="govuk-link" href="/stt-placeholder/agent/{0}" target="_blank" rel="noreferrer noopener">View and manage your client list for Securities Transfer Tax (opens in a new tab)</a>
+asa.agent-regime.stt.subscribed.p2=Rheoli Treth ar Drosglwyddo Gwarantau eich cleient
+asa.agent-regime.stt.subscribed.p3=<a class="govuk-link" href="/stt-placeholder/agent/{0}" target="_blank" rel="noreferrer noopener">Gweld a rheoli’ch rhestr o gleientiaid ar gyfer Treth ar Drosglwyddo Gwarantau (yn agor tab newydd)</a>
+
 asa.agent-regime.stt.contact-name.title=Pwy ddylem gysylltu â nhw ynglŷn â Treth ar Drosglwyddo Gwarantau?
 asa.agent-regime.stt.contact-name.input.heading=Pwy yn {0} ddylem gysylltu â nhw ynglŷn â Treth ar Drosglwyddo Gwarantau?
 asa.agent-regime.stt.contact-name.input.hint=Nodwch ei enw llawn
