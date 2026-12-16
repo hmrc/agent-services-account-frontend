@@ -30,6 +30,8 @@ sealed trait AgentRegime {
   def msgPrefix: String
   def ukOnly: Boolean
 
+  def subscribesImmediately: Boolean
+
   def enrolmentKey: String =
     this match {
       case AgentRegime.PAYE => "IR-PAYE-AGENT"
@@ -65,6 +67,8 @@ object AgentRegime {
 
     override def msgPrefix: String = s"asa.agent-regime.${PAYE.toString.toLowerCase}"
 
+    override def subscribesImmediately: Boolean = false
+
     override def ukOnly: Boolean = true
 
   }
@@ -72,6 +76,8 @@ object AgentRegime {
   extends AgentRegime {
 
     override def msgPrefix: String = s"asa.agent-regime.${SA.toString.toLowerCase}"
+
+    override def subscribesImmediately: Boolean = false
 
     override def ukOnly: Boolean = false
 
@@ -81,6 +87,8 @@ object AgentRegime {
 
     override def msgPrefix: String = s"asa.agent-regime.${CT.toString.toLowerCase}"
 
+    override def subscribesImmediately: Boolean = false
+
     override def ukOnly: Boolean = false
 
   }
@@ -88,6 +96,8 @@ object AgentRegime {
   extends AgentRegime {
 
     override def msgPrefix: String = s"asa.agent-regime.${STT.toString.toLowerCase}"
+
+    override def subscribesImmediately: Boolean = true
 
     override def ukOnly: Boolean = true
 

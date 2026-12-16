@@ -47,7 +47,7 @@ extends ComponentBaseISpec {
 
       "return OK and render the confirmation page when user has submitted their complete SubscriptionJourney" in {
 
-        givenAuthorisedAsAgentWith(arn.value)
+        givenAuthorisedAsAgentWith(arn.value, agentRegimes = List(agentRegime))
         givenGetAgentRecord(agentRecord)
 
         repo.putSession(agentRegime.subscriptionJourneyKey, subscriptionFullJourney(agentRegime).copy(isSubmitted = true)).futureValue
@@ -55,11 +55,23 @@ extends ComponentBaseISpec {
         val result = get(path)
 
         result.status shouldBe OK
-        result.body should include(messages("asa.agent-regime.confirmation.title"))
-        result.body should include(messages("asa.agent-regime.confirmation.panel.body"))
-        result.body should include(messages("asa.agent-regime.confirmation.p1"))
-        result.body should include(messages("asa.agent-regime.confirmation.p2"))
-        result.body should include(messages("asa.agent-regime.confirmation.p3"))
+        if (agentRegime.subscribesImmediately) {
+          val agentCode =
+            agentRegime match {
+              case STT => "XASTT0123456789"
+              case _ => ""
+            }
+          result.body should include(messages("asa.agent-regime.confirmation-subscribed.title"))
+          result.body should include(s"Your agent code is <strong>$agentCode</strong>")
+          result.body should include(messages(s"${agentRegime.msgPrefix}.confirmation.p1"))
+        }
+        else {
+          result.body should include(messages("asa.agent-regime.confirmation-submitted.title"))
+          result.body should include(messages("asa.agent-regime.confirmation-submitted.panel.body"))
+          result.body should include(messages("asa.agent-regime.confirmation-submitted.p1"))
+          result.body should include(messages("asa.agent-regime.confirmation-submitted.p2"))
+          result.body should include(messages("asa.agent-regime.confirmation-submitted.p3"))
+        }
       }
 
       "redirect to home when user has not submitted their SubscriptionJourney" in {

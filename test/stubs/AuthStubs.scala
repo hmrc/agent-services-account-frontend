@@ -16,19 +16,44 @@
 
 package stubs
 
-import com.github.tomakehurst.wiremock.client.WireMock._
+import com.github.tomakehurst.wiremock.client.WireMock.*
+import com.github.tomakehurst.wiremock.stubbing.StubMapping
+import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime
+import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.STT
 
 trait AuthStubs {
 
   def givenAuthorisedAsAgentWith(
     arn: String,
-    isAdmin: Boolean = true
-  ) = {
+    isAdmin: Boolean = true,
+    agentRegimes: List[AgentRegime] = List.empty
+  ): StubMapping = {
     val credRole =
       if (isAdmin)
         "Admin"
       else
         "Assistant"
+    val agentEnrolment =
+      s"""
+         |{
+         |    "key": "HMRC-AS-AGENT",
+         |    "identifiers": [{ "key": "AgentReferenceNumber", "value": "$arn" }]
+         |  }
+         |""".stripMargin
+    val sttEnrolment =
+      s"""
+         |{
+         |    "key": "HMRC-STT-AGENT",
+         |    "identifiers": [{ "key": "STTID", "value": "XASTT0123456789" }]
+         |  }
+         |""".stripMargin
+    val enrolments = List(
+      Some(agentEnrolment),
+      if (agentRegimes.contains(STT))
+        Some(sttEnrolment)
+      else
+        None
+    ).flatten.mkString(",")
     stubFor(post(urlEqualTo("/auth/authorise"))
       .willReturn(
         aResponse()
@@ -41,10 +66,7 @@ trait AuthStubs {
                |    "agentCode": "ABC123"
                |  },
                |  "groupIdentifier": "testGroupId",
-               |  "allEnrolments": [{
-               |    "key": "HMRC-AS-AGENT",
-               |    "identifiers": [{ "key": "AgentReferenceNumber", "value": "$arn" }]
-               |  }]
+               |  "allEnrolments": [$enrolments]
                |
                |}""".stripMargin
           )
@@ -54,7 +76,7 @@ trait AuthStubs {
   def givenAuthorisedAsAgentWithInactiveCt(
     arn: String,
     isAdmin: Boolean = true
-  ) = {
+  ): StubMapping = {
     val credRole =
       if (isAdmin)
         "Admin"
@@ -103,7 +125,7 @@ trait AuthStubs {
     providerId: String,
     isAdmin: Boolean = false,
     email: String = "bob@builder.com"
-  ) = {
+  ): StubMapping = {
     val credRole =
       if (isAdmin)
         "Admin"
@@ -140,15 +162,13 @@ trait AuthStubs {
       ))
   }
 
-  def GivenIsNotLoggedIn() = {
+  def GivenIsNotLoggedIn(): StubMapping =
     stubFor(post(urlPathEqualTo(s"/auth/authorise"))
       .willReturn(aResponse()
         .withHeader("WWW-Authenticate", """MDTP detail="BearerTokenExpired"""")
         .withStatus(401)))
-    this
-  }
 
-  def givenAuthorisedWithStride() = {
+  def givenAuthorisedWithStride(): StubMapping =
     stubFor(post(urlEqualTo("/auth/authorise"))
       .willReturn(
         aResponse()
@@ -165,6 +185,5 @@ trait AuthStubs {
            """.stripMargin
           )
       ))
-  }
 
 }

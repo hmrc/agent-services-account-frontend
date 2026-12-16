@@ -32,12 +32,11 @@ object SanitiseSubscriptionName {
     name: String,
     agentRegime: AgentRegime
   ): SanitisedSubscriptionName =
-    agentRegime match {
-      case CT | SA => sanitiseForCtSa(name)
+    agentRegime match
+      case CT | SA | STT => sanitiseForCtSaStt(name)
       case PAYE => sanitiseForPaye(name)
-    }
 
-  private def sanitiseForCtSa(name: String): SanitisedSubscriptionName = {
+  private def sanitiseForCtSaStt(name: String): SanitisedSubscriptionName = {
     val nameWithAccentsStripped = stripAccents(name)
     val allowedCharacterForCtSa = """^[A-Za-z0-9 .,()/&\-'‘’]$""".r
     val nameSplitByAllowedCharacters: Map[Boolean, List[String]] = nameWithAccentsStripped.split("").toList.groupBy(allowedCharacterForCtSa.matches)
