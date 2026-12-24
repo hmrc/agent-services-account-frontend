@@ -24,14 +24,15 @@ import play.api.libs.json.Json
 import play.api.libs.ws.JsonBodyWritables.writeableOf_JsValue
 import play.api.mvc.RequestHeader
 import uk.gov.hmrc.agentservicesaccount.config.AppConfig
-import uk.gov.hmrc.agentservicesaccount.models._
+import uk.gov.hmrc.agentservicesaccount.models.*
 import uk.gov.hmrc.agentservicesaccount.models.PendingChangeRequest.connectorReads
 import uk.gov.hmrc.agentservicesaccount.models.PendingChangeRequest.connectorWrites
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime
+import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.STT
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.SubscriptionInfo
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.SubscriptionRequest
 import uk.gov.hmrc.agentservicesaccount.utils.RequestSupport.hc
-import uk.gov.hmrc.http.HttpReads.Implicits._
+import uk.gov.hmrc.http.HttpReads.Implicits.*
 import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.http.HttpResponse
 import uk.gov.hmrc.http.StringContextOps
@@ -126,13 +127,14 @@ extends Logging {
   def submitSubscriptionRequest(
     subscriptionRequest: SubscriptionRequest,
     agentRegime: AgentRegime
-  )(implicit hc: HeaderCarrier): Future[Unit] = {
+  )(implicit hc: HeaderCarrier): Future[Option[String]] = {
     http
       .post(url"$url/subscription-request/$agentRegime").withBody(Json.toJson(subscriptionRequest)).execute[HttpResponse]
       .map {
         response =>
           response.status match {
-            case OK => ()
+            case OK if agentRegime == STT => Some((Json.parse(response.body) \ "agentCode").as[String])
+            case OK => None
             case e =>
               throw UpstreamErrorResponse(
                 s"[AgentServicesAccountConnector][submitSubscriptionRequest] Error $e unable to post $agentRegime subscription request.\nResponse = ${response.body}",

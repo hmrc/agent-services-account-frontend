@@ -39,6 +39,7 @@ import uk.gov.hmrc.agentservicesaccount.models.subscriptions.CtSubscriptionReque
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.PayeSubscriptionRequest
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.SaSubscriptionRequest
+import uk.gov.hmrc.agentservicesaccount.models.subscriptions.SttSubscriptionRequest
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.SubscriptionInfo
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.SubscriptionRequest
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.SubscriptionStatus.*
@@ -226,19 +227,39 @@ with Injecting {
       isWelsh = false
     )
 
+    val exampleSttRequest = SttSubscriptionRequest(
+      agentName = exampleAgentName,
+      contactName = exampleContactName,
+      phoneNumber = Some(examplePhoneNumber),
+      emailAddress = Some(exampleEmailAddress),
+      address = exampleSubscriptionAddress,
+      isWelsh = false
+    )
+
     val getSubscriptionRequestForAgentRegime: Map[AgentRegime, SubscriptionRequest] = Map(
       (CT, exampleCtRequest),
       (PAYE, examplePayeRequest),
-      (SA, exampleSaRequest)
+      (SA, exampleSaRequest),
+      (STT, exampleSttRequest)
     )
 
-    List(CT, PAYE, SA).foreach(agentRegime => {
+    List(
+      CT,
+      PAYE,
+      SA,
+      STT
+    ).foreach(agentRegime => {
       s"return nothing when a OK (200) response is returned by agent-services-account for $agentRegime" in {
         givenStartSubscriptionResponse(agentRegime, OK)
 
         val request = getSubscriptionRequestForAgentRegime(agentRegime)
         val result = connector.submitSubscriptionRequest(request, agentRegime)
-        await(result) shouldBe ()
+        await(result) shouldBe (
+          if (agentRegime == STT)
+            Some("XASTT0123456789")
+          else
+            None
+        )
       }
 
       s"throw an UpstreamErrorResponse exception when an unexpected status is returned by agent-services-account for $agentRegime" in {
