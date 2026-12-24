@@ -88,8 +88,8 @@ with RequestAwareLogging {
 
       requestModelOpt.map(requestModel => {
         for {
-          _ <- agentServicesAccountConnector.submitSubscriptionRequest(requestModel, agentRegime)
-          updatedJourney = request.subscriptionJourney.copy(isSubmitted = true)
+          agentCode <- agentServicesAccountConnector.submitSubscriptionRequest(requestModel, agentRegime)
+          updatedJourney = request.subscriptionJourney.copy(isSubmitted = true, agentCodeSaved = agentCode)
           _ <- sessionCacheService.put(agentRegime.subscriptionJourneyKey, updatedJourney)
         } yield Redirect(getNextPage(
           checkYourAnswersPage,

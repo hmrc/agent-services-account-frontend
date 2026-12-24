@@ -92,10 +92,17 @@ object AgentServicesAccountStubs {
     agentRegime: AgentRegime,
     status: Int
   ): StubMapping = {
+    val responseBody =
+      if (status == OK && agentRegime == STT)
+        Json.obj("agentCode" -> "XASTT0123456789").toString()
+      else
+        ""
+
     stubFor(post(urlEqualTo(s"/agent-services-account/subscription-request/$agentRegime"))
       .willReturn(
         aResponse()
           .withStatus(status)
+          .withBody(responseBody)
       ))
   }
 

@@ -51,7 +51,7 @@ with I18nSupport {
       case (true, true) =>
         val agentCode =
           agentRegime match
-            case STT => request.agentInfo.sttAgentCode.getOrElse("")
+            case STT => request.subscriptionJourney.agentCodeSaved.getOrElse("")
             case _ => ""
         Ok(confirmationSubscribed(agentRegime, agentCode)).toFuture
       case (true, false) => Ok(confirmationSubmitted()).toFuture

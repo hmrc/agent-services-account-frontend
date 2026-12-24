@@ -28,6 +28,7 @@ import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.SA
 import uk.gov.hmrc.agentservicesaccount.models.subscriptions.AgentRegime.STT
 
 case class SubscriptionJourney(
+  agentCodeSaved: Option[String] = None,
   asaDetails: AgencyDetails,
   doYouAlreadyManage: Option[Boolean] = None,
   youMayNotNeedToApply: Option[Boolean] = None,

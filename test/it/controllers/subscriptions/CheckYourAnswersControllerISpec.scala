@@ -118,7 +118,13 @@ with MockFactory {
         override def submitSubscriptionRequest(
           subscriptionRequest: SubscriptionRequest,
           agentRegime: AgentRegime
-        )(implicit hc: HeaderCarrier): Future[Unit] = Future.successful(())
+        )(implicit hc: HeaderCarrier): Future[Option[String]] =
+          Future.successful(
+            if (agentRegime == STT)
+              Some("XASTT0123456789")
+            else
+              None
+          )
       }
 
     val overrides: AbstractModule =
@@ -243,6 +249,10 @@ with MockFactory {
         val updated: Option[SubscriptionJourney] = sessionCache.get[SubscriptionJourney](agentRegime.subscriptionJourneyKey).futureValue
         updated shouldBe defined
         updated.value.isSubmitted shouldBe true
+        if (agentRegime == STT)
+          updated.value.agentCodeSaved shouldBe Some("XASTT0123456789")
+        else
+          updated.value.agentCodeSaved shouldBe None
       }
 
       "redirect to homepage when journey data missing" in new TestSetup(agentRegime) {

@@ -50,7 +50,17 @@ extends ComponentBaseISpec {
         givenAuthorisedAsAgentWith(arn.value, agentRegimes = List(agentRegime))
         givenGetAgentRecord(agentRecord)
 
-        repo.putSession(agentRegime.subscriptionJourneyKey, subscriptionFullJourney(agentRegime).copy(isSubmitted = true)).futureValue
+        repo.putSession(
+          agentRegime.subscriptionJourneyKey,
+          subscriptionFullJourney(agentRegime).copy(
+            isSubmitted = true,
+            agentCodeSaved =
+              if (agentRegime == STT)
+                Some("XASTT0123456789")
+              else
+                None
+          )
+        ).futureValue
 
         val result = get(path)
 
